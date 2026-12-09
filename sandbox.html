@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볼 실험실</title>
+<style>
+:root{--bg:#14161c;--panel:#1d2029;--panel2:#262a35;--text:#e8eaf0;--muted:#8a90a0;--gold:#ffc940}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Malgun Gothic",sans-serif;font-size:14px}
+#app{max-width:1300px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px}
+@media (max-width:900px){#app{grid-template-columns:1fr}}
+.bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:10px 14px;border-radius:10px}
+.bar h1{font-size:16px;margin:0 8px 0 0}
+select,button{background:#3a4152;color:var(--text);border:0;border-radius:6px;padding:7px 10px;font-weight:600;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:#2f6fe0}
+button.on{outline:2px solid var(--gold)}
+label.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer;color:var(--muted);font-size:13px}
+canvas{width:100%;max-width:640px;aspect-ratio:1;background:#0d0f14;border-radius:10px;display:block;margin:0 auto}
+.box{background:var(--panel);border-radius:10px;padding:10px;margin-bottom:10px}
+.box h3{margin:0 0 8px;font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:3px 3px;text-align:right}
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.job{font-size:12px;font-weight:700;color:var(--gold);margin:8px 0 2px}
+.job:first-child{margin-top:0}
+.ball-info{font-size:12px;line-height:1.55;padding:5px 0;border-bottom:1px solid #2b2f3a}
+.ball-info b{font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.muted{color:var(--muted)}
+.chg{color:#ffd43b}
+.opt{display:none;gap:6px;align-items:center}
+#info{max-height:520px;overflow:auto}
+#stats-wrap{max-height:340px;overflow:auto}
+#syn{font-size:12px;line-height:1.6}
+.wbar{height:8px;background:#2f6fe0;border-radius:4px;display:inline-block;vertical-align:middle}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.btns button{font-size:12px;padding:6px 8px}
+.star{color:#ffd43b;letter-spacing:-1px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <h1>⚔ 볼 실험실</h1>
+    <select id="mode">
+      <option value="team">직업 대 직업 (4 대 4)</option>
+      <option value="melee">직업 난전 (8직업 모두)</option>
+      <option value="ffa">자유 대전 (각자 싸움)</option>
+      <option value="duel">1 대 1</option>
+    </select>
+    <select id="mapSel" title="맵"><option value="square">□ 기본 맵</option><option value="donut">🍩 도넛</option><option value="star">⭐ 별</option><option value="walls">⇔ 밀어내는 벽</option><option value="pillars">▣ 기둥</option><option value="spikes">🌵 가시 울타리</option><option value="shock">⚡ 전기 장판</option><option value="river">🔥 용암 강</option></select>
+    <span class="opt" id="o-team"><select id="ja"></select> vs <select id="jb"></select></span>
+    <span class="opt" id="o-ffa"><select id="fj"></select></span>
+    <span class="opt" id="o-duel"><select id="pa"></select> vs <select id="pb"></select></span>
+    <label class="chk"><input type="checkbox" id="synOn" checked> 시너지</label>
+    <label class="chk" title="끄면 작성자 원안 숫자로 돌아갑니다"><input type="checkbox" id="tuneOn" checked> Claude 조정안</label>
+    <span class="muted" style="font-size:13px" title="파랑 팀(첫 팀) / 빨강 팀(둘째 팀) 레벨. 난전·자유 대전은 나머지 팀도 파랑 레벨">레벨</span>
+    <select id="lvA"><option value="1">파랑 Lv.1</option><option value="2">파랑 Lv.2</option><option value="3">파랑 Lv.3</option></select>
+    <select id="lvB"><option value="1">빨강 Lv.1</option><option value="2">빨강 Lv.2</option><option value="3">빨강 Lv.3</option></select>
+    <button class="primary" id="start">▶ 시작 / 재시작</button>
+    <span class="muted">속도</span>
+    <button data-spd="0.5">0.5x</button><button data-spd="1" class="on">1x</button><button data-spd="2">2x</button>
+    <button id="snd">🔊 소리 켜짐</button>
+  </div>
+  <div>
+    <canvas id="cv"></canvas>
+    <div class="box" style="max-width:640px;margin:10px auto 0"><h3>이번 판 활성 시너지</h3><div id="syn"></div></div>
+  </div>
+  <div>
+    <div class="box"><h3>실시간 기록</h3><div id="stats-wrap"><table id="stats"></table></div></div>
+    <div class="box"><h3>자동 대전 (화면 없이 빠르게)</h3>
+      <div class="btns">
+        <button id="b-mode">⏩ 지금 모드 50판</button>
+        <button id="b-duel">⏩ 1대1 리그</button>
+        <button id="b-rand">⏩ 무작위 팀 (공 가치)</button>
+        <button id="b-job">⏩ 직업 리그</button>
+        <button id="b-lv">⏩ 등급×레벨 비교</button>
+        <button id="b-real" title="실제 게임처럼 직업+속성을 맞춘 팀끼리 7 대 7">⏩ 실전형 7대7 (직업+속성)</button>
+      </div>
+      <div id="bres" class="muted" style="font-size:12px">1대1 리그: 모든 공끼리 6판씩. 무작위 팀: 무작위 4 대 4를 800판 돌려 그 공이 들어간 팀의 승률(= 팀에서의 가치). 직업 리그: 직업끼리 4 대 4 16판씩.</div></div>
+    <div class="box"><h3>공 정보 (<span class="chg">노란 글씨</span> = Claude 조정, 괄호 = 원안)</h3><div id="info"></div></div>
+  </div>
+</div>
+<script>document.write('<script src="engine.js?v='+Date.now()+'"><\/script>')</script>   <!-- 항상 최신 엔진 (브라우저 캐시 방지) -->
+<script>
+'use strict';
+function $(id){return document.getElementById(id)}
+attachCanvas($('cv'));
+function lineup(){
+  const m=$('mode').value;
+  if(m==='melee') return Object.keys(JOBS).map(jobDefs);
+  if(m==='team') return [jobDefs($('ja').value),jobDefs($('jb').value)];
+  if(m==='ffa'){ const s=$('fj').value; return (s==='all'?BALLS:jobDefs(s)).map(d=>[d]); }
+  return [[BY[$('pa').value]],[BY[$('pb').value]]];
+}
+
+Object.assign(HOOK,{synOn:()=>$('synOn').checked, lv:ti=>ti===1?+$('lvB').value:+$('lvA').value, lineup, ffa:()=>$('mode').value==='ffa', onSetup:()=>showSyn()});
+// ---------- UI ----------
+function updateStats(){
+  const real=balls.filter(b=>!b.summon);
+  $('stats').innerHTML='<tr><th>공</th><th>체력</th><th>피해량</th><th>회복</th><th>패링</th><th>막기</th><th>처치</th></tr>'+
+    real.sort((a,b)=>b.st.dmg-a.st.dmg).map(b=>`<tr style="${b.dead?'opacity:.4':''}"><td><span class="dot" style="background:${b.def.color};box-shadow:0 0 0 2px ${teamColor(b)}"></span>${b.def.name}</td>
+    <td>${Math.ceil(b.hp)}</td><td>${Math.round(b.st.dmg)}${b.st.ff?` <span style="color:#ff9f43">(아군 ${Math.round(b.st.ff)})</span>`:''}</td><td>${b.st.heal?Math.round(b.st.heal):''}</td><td>${b.st.parry}</td><td>${b.st.block}</td><td>${b.st.kills}</td></tr>`).join('');
+}
+function showSyn(){
+  $('syn').innerHTML=teamSyn.map((S,i)=>{ const items=[];
+    for(const j in S.jobs) items.push(`<b>${JOBS[j]}</b>(${S.count[j]}) ${JOBSYN[j].d[S.jobs[j]]}`);
+    for(const tr in S.traits) items.push(`<b>${tr}</b>(${S.count[tr]}) ${TRAITS[tr].d[S.traits[tr]]}`);
+    return `<div><span style="color:${TEAM_COL[i%8]};font-weight:700">${teamNames[i]}</span>: ${items.length?items.join(' · '):'<span class="muted">없음</span>'}</div>`; }).join('')||'<span class="muted">없음</span>';
+}
+function renderInfo(){
+  const tuneOn=$('tuneOn').checked;
+  const cmp=(d,k,fmt)=>{ const o=ORIG[d.id][k]; const v=d[k]; fmt=fmt||(x=>x); return o!==v?`<span class="chg">${fmt(v)}</span><span class="muted">(${fmt(o)})</span>`:fmt(v); };
+  $('info').innerHTML=Object.entries(JOBS).map(([j,jn])=>`<div class="job">${jn} <span class="muted" style="font-weight:400">${JOBSYN[j].t.map((x,i)=>x+': '+JOBSYN[j].d[i]).join(' / ')}</span></div>`+jobDefs(j).map(d=>{
+    const pChanged=JSON.stringify(d.p)!==JSON.stringify(ORIG[d.id].p);
+    return `<div class="ball-info"><span class="dot" style="background:${d.color}"></span><b>${d.name}</b> <span class="star">${cmp(d,'grade',stars)}</span> <span class="muted">${d.traits.join(', ')}</span><br>
+    체력 ${cmp(d,'hp')} · 공격력 ${cmp(d,'atk')} · ${d.type}${d.typeNote?'('+d.typeNote+')':''} · 사거리 ${cmp(d,'range')}${d.rangeGuess?'<span class="muted">(미기재, 가정)</span>':''} · 공속 ${cmp(d,'aspd')} · 이동 ${cmp(d,'spd')}<br>
+    <span style="color:${d.color==='#343a40'?'#adb5bd':d.color}">${d.skill}</span>${d.skillGuess?'<span class="muted">(이름 임시)</span>':''} (${cmp(d,'cd')}초${d.cdGuess?'<span class="muted">, 쿨 임시</span>':''}): <span class="${pChanged?'chg':''}">${d.desc(d.p)}</span>${pChanged?`<span class="muted"> (원안: ${d.desc(ORIG[d.id].p)})</span>`:''}
+    ${LV3[d.id]?`<br><span style="color:#ffd43b">Lv.3 특수 · ${LV3[d.id].name}</span>: ${LV3[d.id].d}`:''}
+    ${tuneOn&&TUNE[d.id]&&TUNE[d.id].why?`<br><span class="muted">↳ ${TUNE[d.id].why}</span>`:''}</div>`; }).join('')).join('')+
+    `<div class="job">속성</div>`+Object.entries(TRAITS).map(([k,v])=>`<div class="ball-info"><b>${k}</b> (${v.t.join(',')})${v.note?` <span class="chg">조정</span><span class="muted">(${v.note})</span>`:''}<br>${v.t.map((x,i)=>x+': '+v.d[i]).join('<br>')}<br><span class="muted">${BALLS.filter(d=>d.traits.includes(k)).map(d=>d.name).join(', ')}</span></div>`).join('');
+}
+function fillSelects(){
+  const jobOpts=Object.entries(JOBS).map(([j,n])=>`<option value="${j}">${n}</option>`).join('');
+  $('ja').innerHTML=jobOpts; $('jb').innerHTML=jobOpts; $('ja').value='sports'; $('jb').value='psychic';
+  $('fj').innerHTML=`<option value="all">전체 ${BALLS.length}개</option>`+Object.entries(JOBS).map(([j,n])=>`<option value="${j}">${n}만</option>`).join('');
+  for(const id of ['pa','pb']) $(id).innerHTML=Object.entries(JOBS).map(([j,n])=>`<optgroup label="${n}">`+jobDefs(j).map(d=>`<option value="${d.id}">${d.name}</option>`).join('')+'</optgroup>').join('');
+  $('pa').value='baseball'; $('pb').value='basketball';
+}
+$('mapSel').onchange=()=>{ setMap($('mapSel').value); setup(); };
+function showOpts(){ const m=$('mode').value; for(const k of ['team','ffa','duel']) $('o-'+k).style.display=m===k?'inline-flex':'none'; }
+for(const id of ['mode','ja','jb','fj','pa','pb','synOn','lvA','lvB']) $(id).onchange=()=>{ showOpts(); setup(); };
+$('tuneOn').onchange=()=>{ applyTune($('tuneOn').checked); renderInfo(); setup(); };
+$('start').onclick=()=>{ if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(actx&&actx.state==='suspended') actx.resume(); setup(); };
+document.querySelectorAll('[data-spd]').forEach(btn=>btn.onclick=()=>{speedMul=+btn.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x=>x.classList.toggle('on',x===btn));});
+$('snd').onclick=()=>{soundOn=!soundOn; $('snd').textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐';};
+
+// ---------- 자동 대전 ----------
+const TIME_CAP=90;
+function runOne(groups,lvs){ setup(groups,lvs); while(!over&&t<TIME_CAP) update(0.01);
+  return {key:over?winKey:'시간초과',winTeam:over?(balls.find(b=>!b.dead&&!b.summon)||{}).team:-1,t,over,stats:balls.filter(b=>!b.summon&&!b.isMaster).map(b=>[b.def.name,b.st.dmg,b.st.heal])}; }
+function runJobs(jobs,onDone){
+  batching=true; setBtns(true); let i=0;
+  const step=()=>{ const t0=performance.now(); while(i<jobs.length&&performance.now()-t0<40){ const j=jobs[i++]; j.onResult(runOne(j.groups,j.lvs)); }
+    $('bres').textContent=`자동 대전 중… ${i}/${jobs.length}`;
+    if(i<jobs.length) setTimeout(step,0); else { batching=false; setBtns(false); onDone(); setup(); } };
+  step();
+}
+function setBtns(dis){ for(const id of ['b-mode','b-duel','b-rand','b-job','b-lv','b-real']) $(id).disabled=dis; }
+const pct=(w,n)=>n?Math.round(w/n*100):0;
+const barRow=(label,w,n,extra)=>`<tr><td>${label}</td><td>${extra||''}</td><td style="width:40%"><span class="wbar" style="width:${pct(w,n)*0.75}%"></span> ${pct(w,n)}%</td></tr>`;
+const dotName=d=>`<span class="dot" style="background:${d.color}"></span>${d.name} <span class="star">${stars(d.grade)}</span>`;
+function gradeSummary(score){ const rows=[1,2,3,4,5].map(g=>{ const ds=BALLS.filter(d=>d.grade===g); const w=ds.reduce((s,d)=>s+score[d.id].w,0), n=ds.reduce((s,d)=>s+score[d.id].n,0);
+  return `<tr><td><span class="star">${stars(g)}</span> ${ds.length}개</td><td></td><td>${pct(w,n)}%</td></tr>`; }).join('');
+  return `<table style="margin-bottom:8px"><tr><th>등급 평균</th><th></th><th>승률</th></tr>${rows}</table>`; }
+// 실험용 동기 함수 (콘솔 확인용)
+const L1=[1,1];   // 리그는 항상 Lv.1끼리
+function duelLeague(N){ const score={}; for(const d of BALLS) score[d.id]={w:0,n:0};
+  for(let i=0;i<BALLS.length;i++) for(let j=i+1;j<BALLS.length;j++){ const a=BALLS[i], b=BALLS[j];
+    for(let k=0;k<N;k++){ const r=runOne([[a],[b]],L1); score[a.id].n++; score[b.id].n++; if(!r.over) continue; if(r.winTeam===0) score[a.id].w++; else score[b.id].w++; } } return score; }
+function randTeam(n,grade){ const pool=BALLS.filter(d=>!grade||d.grade===grade), g=[]; for(let i=0;i<n;i++) g.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); return g; }
+function randLeague(G,size){ const score={}; for(const d of BALLS) score[d.id]={w:0,n:0};
+  for(let k=0;k<G;k++){ const A=randTeam(size), B=randTeam(size); const r=runOne([A,B],L1); for(const d of A){ score[d.id].n++; if(r.over&&r.winTeam===0) score[d.id].w++; } for(const d of B){ score[d.id].n++; if(r.over&&r.winTeam===1) score[d.id].w++; } } return score; }
+// 등급×레벨 비교: (등급 g, 레벨 L) 무작위 4개 팀끼리 4 대 4
+const COMBOS=[]; for(const L of [1,2,3]) for(const g of [1,2,3,4,5]) COMBOS.push({g,L,key:g+'-'+L});
+function lvMatrix(N,size){ size=size||4; const res={}; for(const a of COMBOS) for(const b of COMBOS) res[a.key+'|'+b.key]={w:0,n:0};
+  for(let i=0;i<COMBOS.length;i++) for(let j=i+1;j<COMBOS.length;j++){ const A=COMBOS[i], B=COMBOS[j];
+    for(let k=0;k<N;k++){ const r=runOne([randTeam(size,A.g),randTeam(size,B.g)],[A.L,B.L]); const x=res[A.key+'|'+B.key], y=res[B.key+'|'+A.key]; x.n++; y.n++;
+      if(r.over){ if(r.winTeam===0) x.w++; else y.w++; } } } return res; }
+// ---------- 실전형 7 대 7 (작성자 요청 2026-11-30: 직업만 묶지 말고 직업+속성을 함께 고려한 실제 게임 같은 팀으로) ----------
+// 팀 만들기: Lv.7~9 상점 확률로 등급 7개를 뽑고, 주력 직업 하나를 정한 뒤 그 등급 안에서 직업·속성 시너지가 가장 잘 맞는 볼을 고름 (약간의 무작위)
+const REAL_ODDS={7:[25,33,30,10,2],8:[20,28,32,16,4],9:[14,22,30,24,10]};
+function rollG(o){ let x=Math.random()*100; for(let g=0;g<5;g++){ x-=o[g]; if(x<0) return g+1; } return 1; }
+function synScore(defs){ if(!defs.length) return 0; const S=calcSyn(defs); let v=0; for(const j in S.jobs) v+=(JOBSYN[j].noBattle?0.6:1.3)*(S.jobs[j]+1); for(const tr in S.traits) v+=0.8*(S.traits[tr]+1); return v; }
+function buildTeam(n,L){ const o=REAL_ODDS[L||(7+Math.floor(Math.random()*3))], grades=[...Array(n)].map(()=>rollG(o)).sort((a,b)=>b-a), core=pick(Object.keys(JOBS)), team=[];
+  for(const g of grades){ let cands=BALLS.filter(d=>d.grade===g&&!team.includes(d)); if(!cands.length) cands=BALLS.filter(d=>!team.includes(d));
+    let best=null,bv=-1e9; for(const d of cands){ const v=synScore([...team,d])-synScore(team)+(d.job===core?1.5:0)+Math.random()*1.2; if(v>bv){bv=v;best=d;} } team.push(best); }
+  team.core=core; return team; }
+function mainJob(team){ const S=calcSyn(team); let best=null,bt=-1; for(const j in S.jobs) if(S.jobs[j]>bt||(S.jobs[j]===bt&&j===team.core)){bt=S.jobs[j];best=j;} return best||team.core; }
+function realState(){ const s={ball:{},job:{},syn:{},grade:{},games:0}; for(const d of BALLS) s.ball[d.id]={w:0,n:0}; for(const j in JOBS) s.job[j]={w:0,n:0}; return s; }
+// 한 판: 기본 대진 + (A에서 켜진 시너지 하나를 무작위로 꺼서) 같은 대진을 한 번 더 → 시너지 효과를 짝지어 비교
+function realOne(st){ const A=buildTeam(7), B=buildTeam(7); const r=runOne([A,B],L1); const aw=r.over&&r.winTeam===0, bw=r.over&&r.winTeam===1; st.games++;
+  for(const [T,w] of [[A,aw],[B,bw]]){ for(const d of T){ st.ball[d.id].n++; if(w) st.ball[d.id].w++; } const j=mainJob(T); st.job[j].n++; if(w) st.job[j].w++; }
+  const S=calcSyn(A); const act=[...Object.keys(S.jobs).filter(j=>!JOBSYN[j].noBattle).map(j=>['j',j]),...Object.keys(S.traits).map(k=>['t',k])];
+  if(act.length){ const [kind,k]=pick(act), key=(kind==='j'?JOBS[k]:k)+((kind==='j'?JOBSYN[k]:TRAITS[k]).t[kind==='j'?S.jobs[k]:S.traits[k]]);
+    HOOK.synMod=(i,X)=>{ if(i!==0) return X; const c=JSON.parse(JSON.stringify(X)); if(kind==='j') delete c.jobs[k]; else delete c.traits[k]; return c; };
+    const r2=runOne([A,B],L1); HOOK.synMod=null; const e=st.syn[key]||(st.syn[key]={on:0,off:0,n:0}); e.n++; if(aw) e.on++; if(r2.over&&r2.winTeam===0) e.off++; } }
+function realReport(st){ const pc=(w,n)=>n?Math.round(w/n*100):0;
+  const gr=[1,2,3,4,5].map(g=>{ const ds=BALLS.filter(d=>d.grade===g); const w=ds.reduce((a,d)=>a+st.ball[d.id].w,0), n=ds.reduce((a,d)=>a+st.ball[d.id].n,0); return `<tr><td><span class="star">${stars(g)}</span></td><td></td><td>${pc(w,n)}%</td></tr>`; }).join('');
+  const jobs=Object.keys(JOBS).sort((a,b)=>pc(st.job[b].w,st.job[b].n)-pc(st.job[a].w,st.job[a].n)).map(j=>barRow(JOBS[j],st.job[j].w,st.job[j].n,st.job[j].n+'팀')).join('');
+  const syn=Object.entries(st.syn).filter(([k,e])=>e.n>=15).sort((a,b)=>(b[1].on-b[1].off)/b[1].n-(a[1].on-a[1].off)/a[1].n).map(([k,e])=>`<tr><td>${k}</td><td>${e.n}판</td><td>${pc(e.on,e.n)}% → 끄면 ${pc(e.off,e.n)}% <b>(${(e.on-e.off)>=0?'+':''}${pc(e.on-e.off,e.n)}%p)</b></td></tr>`).join('');
+  const balls=BALLS.slice().sort((x,y)=>x.grade-y.grade||pc(st.ball[y.id].w,st.ball[y.id].n)-pc(st.ball[x.id].w,st.ball[x.id].n)).map(d=>barRow(dotName(d),st.ball[d.id].w,st.ball[d.id].n,st.ball[d.id].n+'번')).join('');
+  return `<div style="margin-bottom:6px;color:var(--text)">실전형 7 대 7 · ${st.games}판 (팀 = Lv.7~9 상점 확률로 등급을 뽑고 주력 직업+속성 시너지를 맞춰 구성, ★1)</div>
+    <table style="margin-bottom:8px"><tr><th>등급 평균</th><th></th><th>승률</th></tr>${gr}</table>
+    <div style="margin:6px 0 2px">주력 직업별 팀 승률</div><table>${jobs}</table>
+    <div style="margin:8px 0 2px">시너지 효과 (같은 대진에서 그 시너지만 끄고 다시)</div><table>${syn}</table>
+    <div style="margin:8px 0 2px">볼별 (그 볼이 들어간 팀의 승률)</div><table>${balls}</table>`; }
+$('b-real').onclick=()=>{ if(batching) return; const st=realState(); const jobs=[]; for(let k=0;k<600;k++) jobs.push({groups:null,onResult:()=>{}});
+  batching=true; setBtns(true); let i=0; const step=()=>{ const t0=performance.now(); while(i<600&&performance.now()-t0<40){ realOne(st); i++; } $('bres').textContent=`실전형 7 대 7… ${i}/600`;
+    if(i<600) setTimeout(step,0); else { batching=false; setBtns(false); $('bres').innerHTML=realReport(st); setup(); } }; step(); };
+Object.assign(window,{buildTeam,realOne,realState,realReport,mainJob});
+Object.assign(window,{runOne,runJobs,duelLeague,randLeague,lvMatrix,COMBOS,applyTune,TUNE,ORIG,BALLS,BY,LV});
+
+$('b-mode').onclick=()=>{ if(batching) return; const groups=lineup(); const res={wins:{},times:[],timeouts:0,dmg:{},heal:{}}; const jobs=[];
+  for(let k=0;k<50;k++) jobs.push({groups,onResult:r=>{ res.wins[r.key]=(res.wins[r.key]||0)+1; if(r.over) res.times.push(r.t); else res.timeouts++;
+    for(const [nm,dm,hl] of r.stats){ (res.dmg[nm]=res.dmg[nm]||[]).push(dm); (res.heal[nm]=res.heal[nm]||[]).push(hl); } }});
+  runJobs(jobs,()=>{ const avg=res.times.length?res.times.reduce((a,b)=>a+b,0)/res.times.length:0;
+    const rows=Object.entries(res.wins).sort((a,b)=>b[1]-a[1]).map(([k,v])=>barRow(k,v,50,v+'판')).join('');
+    const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    const drows=Object.entries(res.dmg).map(([k,a])=>[k,mean(a),mean(res.heal[k])]).sort((a,b)=>b[1]-a[1]).map(([k,v,h])=>`<tr><td>${k}</td><td>${Math.round(v)}</td><td>${h?Math.round(h):''}</td></tr>`).join('');
+    $('bres').innerHTML=`<div style="margin-bottom:6px;color:var(--text)">50판 · 평균 ${avg.toFixed(1)}초 · 시간초과 ${res.timeouts}판</div>
+      <table><tr><th>승자</th><th>승수</th><th>승률</th></tr>${rows}</table>
+      <table style="margin-top:8px"><tr><th>한 판 평균</th><th>피해량</th><th>회복</th></tr>${drows}</table>`; }); };
+function leagueButton(title,makeJobs,note){ return ()=>{ if(batching) return; const score={}; for(const d of BALLS) score[d.id]={w:0,n:0}; let tos=0;
+  const jobs=makeJobs(score,()=>tos++);
+  runJobs(jobs,()=>{ const rows=BALLS.slice().sort((x,y)=>score[y.id].w/score[y.id].n-score[x.id].w/score[x.id].n).map((d,i)=>barRow(`${i+1}. ${dotName(d)}`,score[d.id].w,score[d.id].n)).join('');
+    $('bres').innerHTML=`<div style="margin-bottom:6px;color:var(--text)">${title} · 총 ${jobs.length}판 · 시간초과 ${tos}판(무승부) ${note||''}</div>${gradeSummary(score)}<table><tr><th>공</th><th></th><th>승률</th></tr>${rows}</table>`; }); }; }
+$('b-duel').onclick=leagueButton('1대1 리그 (모든 쌍 6판)',(score,to)=>{ const jobs=[];
+  for(let i=0;i<BALLS.length;i++) for(let j=i+1;j<BALLS.length;j++){ const a=BALLS[i], b=BALLS[j];
+    for(let k=0;k<6;k++) jobs.push({groups:[[a],[b]],lvs:L1,onResult:r=>{ score[a.id].n++; score[b.id].n++; if(!r.over){to(); return;} if(r.winTeam===0) score[a.id].w++; else score[b.id].w++; }}); } return jobs; });
+$('b-rand').onclick=leagueButton('무작위 팀 (4 대 4, 800판)',(score,to)=>{ const jobs=[];
+  for(let k=0;k<800;k++){ const A=randTeam(4), B=randTeam(4);
+    jobs.push({groups:[A,B],lvs:L1,onResult:r=>{ if(!r.over) to(); for(const d of A){ score[d.id].n++; if(r.over&&r.winTeam===0) score[d.id].w++; } for(const d of B){ score[d.id].n++; if(r.over&&r.winTeam===1) score[d.id].w++; } }}); } return jobs; },'= 그 공이 들어간 팀의 승률');
+$('b-job').onclick=()=>{ if(batching) return; const N=16; const ks=Object.keys(JOBS); const score={}, vs={}; let tos=0; const jobs=[];
+  for(const k of ks) score[k]={w:0,n:0};
+  for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++){ const a=ks[i], b=ks[j]; vs[a+b]=0;
+    for(let k=0;k<N;k++) jobs.push({groups:[jobDefs(a),jobDefs(b)],lvs:L1,onResult:r=>{ score[a].n++; score[b].n++; if(!r.over){tos++; return;} if(r.winTeam===0){score[a].w++; vs[a+b]++;} else score[b].w++; }}); }
+  runJobs(jobs,()=>{ const rows=ks.slice().sort((x,y)=>score[y].w-score[x].w).map(k=>barRow(JOBS[k],score[k].w,score[k].n,score[k].w+'승')).join('');
+    let mat='<tr><th></th>'+ks.map(k=>`<th>${JOBS[k].slice(0,2)}</th>`).join('')+'</tr>';
+    for(const a of ks){ mat+=`<tr><td>${JOBS[a]}</td>`+ks.map(b=>{ if(a===b) return '<td class="muted">-</td>'; const w=vs[a+b]!==undefined?vs[a+b]:N-vs[b+a]; const p=pct(w,N);
+      return `<td style="color:${p>=65?'#69db7c':p<=35?'#ff8787':'inherit'}">${p}</td>`; }).join('')+'</tr>'; }
+    $('bres').innerHTML=`<div style="margin-bottom:6px;color:var(--text)">직업 리그 · 4 대 4 (시너지 ${$('synOn').checked?'켬':'끔'}), 쌍마다 ${N}판 · 시간초과 ${tos}판</div><table><tr><th>직업</th><th></th><th>승률</th></tr>${rows}</table>
+      <div style="margin:8px 0 4px">행 직업이 열 직업을 이긴 비율(%)</div><table>${mat}</table>`; }); };
+$('b-lv').onclick=()=>{ if(batching) return; const N=8; const res={}; for(const a of COMBOS) for(const b of COMBOS) res[a.key+'|'+b.key]={w:0,n:0}; const jobs=[];
+  for(let i=0;i<COMBOS.length;i++) for(let j=i+1;j<COMBOS.length;j++){ const A=COMBOS[i], B=COMBOS[j];
+    for(let k=0;k<N;k++) jobs.push({groups:[randTeam(4,A.g),randTeam(4,B.g)],lvs:[A.L,B.L],onResult:r=>{ const x=res[A.key+'|'+B.key], y=res[B.key+'|'+A.key]; x.n++; y.n++; if(r.over){ if(r.winTeam===0) x.w++; else y.w++; } }}); }
+  runJobs(jobs,()=>{ const lab=c=>`${stars(c.g)} Lv${c.L}`;
+    const tot=COMBOS.map(a=>{ let w=0,n=0; for(const b of COMBOS) if(a!==b){ w+=res[a.key+'|'+b.key].w; n+=res[a.key+'|'+b.key].n; } return [a,w,n]; }).sort((x,y)=>y[1]/y[2]-x[1]/x[2]);
+    let mat='<tr><th></th>'+COMBOS.map(c=>`<th style="font-size:10px">${c.g}★${c.L}</th>`).join('')+'</tr>';
+    for(const a of COMBOS) mat+=`<tr><td style="font-size:11px;white-space:nowrap">${a.g}★ Lv${a.L}</td>`+COMBOS.map(b=>{ if(a===b) return '<td class="muted">-</td>'; const x=res[a.key+'|'+b.key], p=pct(x.w,x.n);
+      return `<td style="font-size:11px;color:${p>=70?'#69db7c':p<=30?'#ff8787':'inherit'}">${p}</td>`; }).join('')+'</tr>';
+    $('bres').innerHTML=`<div style="margin-bottom:6px;color:var(--text)">등급×레벨 비교 · 같은 등급 무작위 4개 팀끼리 4 대 4, 조합마다 ${N}판</div>
+      <table><tr><th>조합</th><th></th><th>전체 승률</th></tr>${tot.map(([c,w,n])=>barRow(`<span class="star">${stars(c.g)}</span> Lv.${c.L}`,w,n)).join('')}</table>
+      <div style="margin:8px 0 4px">행이 열을 이긴 비율(%)</div><div style="overflow:auto"><table>${mat}</table></div>`; }); };
+
+let last=performance.now(), statT=0;
+function frame(now){
+  const real=Math.min(0.05,(now-last)/1000); last=now;
+  if(!batching){
+    if(hitstop>0){ hitstop-=real; }
+    else if(!over||slowT>0){
+      let k=speedMul; if(slowT>0){ slowT-=real; k*=slowF; if(slowT<=0) slowF=1; }
+      const dt=real*k, steps=Math.ceil(dt/0.008); for(let i=0;i<steps;i++) update(dt/steps);
+    }
+    const tz=slowT>0?cam.fz:1, tx=slowT>0?cam.fx:W/2, ty=slowT>0?cam.fy:H/2;
+    cam.z+=(tz-cam.z)*Math.min(1,real*8); cam.x+=(tx-cam.x)*Math.min(1,real*8); cam.y+=(ty-cam.y)*Math.min(1,real*8);
+    shake=Math.max(0,shake-real*40);
+  }
+  render(); statT-=real; if(statT<=0){statT=0.2; updateStats();}
+  requestAnimationFrame(frame);
+}
+applyTune($('tuneOn').checked); fillSelects(); renderInfo(); showOpts(); setup(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
