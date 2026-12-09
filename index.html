@@ -4,711 +4,1028 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>볼 배틀 오토</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbitron:wght@600;800&family=Do+Hyeon&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14161c;--panel:#1d2029;--panel2:#262a35;--text:#e8eaf0;--muted:#8a90a0;--me:#4ea1ff;--foe:#ff5470;--gold:#ffc940}
+:root{--bg:#121419;--panel:#1b1e26;--panel2:#242833;--line:#2e3340;--text:#e8eaf0;--muted:#8a90a0;--gold:#ffd43b;--blue:#4ea1ff;--red:#ff5470;--btn:#3a4152;--btnText:var(--text);--primary:#2f6fe0;--primaryText:#fff;--well:#2a2f3b;--deep:#14171d;--tipbg:#0f1218;--line2:#3a4050;--hover:#2b3040;--synOn:#232837;--me:#1f2a3d;--font-body:system-ui,"Malgun Gothic",sans-serif;--font-title:var(--font-body);--font-num:var(--font-body)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Malgun Gothic",sans-serif;font-size:14px}
-#app{max-width:1240px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}
-@media (max-width:900px){#app{grid-template-columns:1fr}}
-header{grid-column:1/-1;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:10px 14px;border-radius:10px}
-header h1{font-size:16px;margin:0 8px 0 0}
-header .stat b{color:var(--gold)}
-.main{display:flex;flex-direction:column;gap:10px;min-width:0}
-canvas{width:100%;max-width:600px;aspect-ratio:1;background:#0d0f14;border-radius:10px;display:block;margin:0 auto}
-.side{display:flex;flex-direction:column;gap:10px}
-.box{background:var(--panel);border-radius:10px;padding:10px}
-.box h3{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em}
-.row{display:flex;gap:6px;flex-wrap:wrap;min-height:72px}
-.card{width:88px;height:70px;border-radius:8px;border:2px solid #555;background:var(--panel2);padding:4px 5px;cursor:pointer;position:relative;font-size:11px;user-select:none;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.card:hover{filter:brightness(1.2)}
-.card .nm{font-weight:700;font-size:12px;white-space:nowrap}
-.card .ty{font-size:11px}
-.card .st{color:var(--gold);font-size:10px}
-.card .lv{position:absolute;right:5px;top:3px;font-weight:800;font-size:11px;color:#fff}
-.card .price{position:absolute;right:5px;bottom:3px;color:var(--gold);font-weight:700}
-.card.empty{border-style:dashed;border-color:#333;cursor:default;background:transparent}
-.card.dim{opacity:.4}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button{background:#3a4152;color:var(--text);border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-weight:600;font-family:inherit}
-button:hover:not(:disabled){filter:brightness(1.2)}
-button:disabled{opacity:.35;cursor:default}
-button.primary{background:#2f6fe0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:13px;user-select:none}
+button{background:var(--btn);color:var(--btnText);border:0;border-radius:6px;padding:7px 10px;font-weight:700;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--primary);color:var(--primaryText)}
 button.on{outline:2px solid var(--gold)}
-.pl{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px}
-.pl .name{width:44px}
-.pl .bar{flex:1;height:8px;background:#333;border-radius:4px;overflow:hidden}
-.pl .bar i{display:block;height:100%;background:#4caf50}
-.pl.me .name{color:var(--me);font-weight:700}
+#top{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#top .big{font-size:16px;font-weight:800;font-family:var(--font-title)}
+#timerWrap{flex:1;min-width:150px;max-width:380px}
+#timerBar{height:8px;background:var(--well);border-radius:4px;overflow:hidden}
+#timerFill{height:100%;background:var(--gold);width:100%}
+#phaseTxt{font-size:12px;color:var(--muted);margin-bottom:3px}
+.stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;font-family:var(--font-num)}
+.sub{font-size:11px;color:var(--muted);font-weight:600}
+#lvBox{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:8px;padding:4px 8px}
+#xpBar{width:80px;height:6px;background:var(--well);border-radius:3px;overflow:hidden}
+#xpFill{height:100%;background:#4dabf7}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr) 240px;gap:10px;padding:10px;max-width:1420px;margin:0 auto}
+@media (max-width:1100px){#app{grid-template-columns:1fr}}
+.panel{background:var(--panel);border-radius:10px;padding:10px;margin-bottom:10px}
+.panel h3{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700}
+.evCard{background:var(--panel2);border-radius:8px;padding:7px 9px;margin-bottom:6px;border-left:3px solid var(--gold);font-size:12px}
+.evCard.battle{border-left-color:#ff8787}.evCard b{font-size:13px}.evCard .muted{display:block;margin-top:2px;line-height:1.35}
+.sch{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;font-size:12px}
+.sch.now{background:var(--me);outline:1px solid #4ea1ff}.sch .r{width:30px;flex:none;color:var(--muted);font-weight:700}.sch .k{white-space:nowrap;font-weight:700}.sch .d{color:var(--muted);font-size:11px}
+.secHd{font-size:12px;font-weight:900;margin:10px 0 4px;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+.secHd.job{background:#2b3a55;color:#a5d8ff}.secHd.tr{background:#3b2f4a;color:#e5dbff}
+.syn.on{background:var(--synOn);box-shadow:inset 0 0 0 1.5px var(--gl),0 0 10px -2px var(--gl)}
+.syn.on .badge{box-shadow:0 0 12px var(--gl)}
+#arenaWrap{position:relative;max-width:580px;margin:0 auto}
+canvas{width:100%;aspect-ratio:1;background-color:#0d0f14;border-radius:10px;display:block;touch-action:none}
+canvas.drop{outline:2px solid var(--gold)}
+#banner{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none}
+#banner>div{display:inline-block;background:rgba(0,0,0,.78);padding:10px 22px;border-radius:10px;font-size:22px;font-weight:800}
+#banner .mvp{background:rgba(20,18,8,.9);padding:8px 14px;border-radius:10px}
+.rowHead{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 5px;font-size:12px;color:var(--muted);font-weight:700}
+#benchRow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.slot{height:88px;border-radius:9px;background:var(--panel2);border:1px dashed var(--line2);position:relative}
+.slot.over{outline:2px solid var(--gold)}
+.unit{width:100%;height:100%;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:grab;position:relative;touch-action:none}
+.ball{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.15);flex:none}
+.unit .nm{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stTag{position:absolute;top:3px;left:5px;font-size:10px;font-weight:800;color:var(--gold);letter-spacing:-1px}
+.rnTag{position:absolute;top:2px;right:5px;font-size:11px;font-weight:900}
+.icrow{display:flex;align-items:center;gap:2px}
+.icrow .sep{width:1px;height:12px;background:#4a5060;margin:0 2px}
+#shopHead{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 5px;font-size:12px;color:var(--muted)}
+#shopWrap{display:flex;gap:8px;align-items:stretch}
+#shopRow{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;border-radius:10px}
+#shopRow.sellZone{outline:2px dashed var(--red)}
+.card{background:var(--panel2);border-radius:9px;padding:7px 7px 6px;cursor:pointer;border-top:4px solid var(--gc,#9aa3ad);min-height:108px;position:relative;display:flex;flex-direction:column;gap:4px}
+.card:hover{background:var(--hover)}
+.card.empty{opacity:.25;cursor:default}
+.card .row1{display:flex;align-items:center;gap:6px}
+.card .nm{font-weight:800;font-size:12.5px}
+.card .lbl{font-size:10px;color:var(--muted)}
+.card .price{position:absolute;right:7px;bottom:5px;font-weight:800;color:var(--gold)}
+.card .own{position:absolute;right:6px;top:5px;font-size:10px;background:#2f6fe0;border-radius:4px;padding:1px 4px}
+.card.cant{filter:grayscale(.7) brightness(.7)}
+.card.glow2{box-shadow:0 0 0 2px #ffd43b,0 0 14px rgba(255,212,59,.7);animation:glowP 1.2s ease-in-out infinite}
+.card.glow3{box-shadow:0 0 0 2px #ff4d4d,0 0 18px rgba(255,77,77,.85);animation:glowP 0.9s ease-in-out infinite}
+@keyframes glowP{50%{filter:brightness(1.25)}}
+#shopBtns{display:flex;flex-direction:column;gap:6px;width:118px}
+#shopBtns button{flex:1}
+#xpBtn{line-height:1.25}
+#xpBtn .unl{display:block;font-size:11px;font-weight:800;color:#69db7c}
+#xpBtn.unlock{border-color:#69db7c;box-shadow:0 0 0 1px #69db7c inset,0 0 12px rgba(105,219,124,.45)}
+.capUp{color:#69db7c;font-weight:800}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--deep);border:1.5px solid var(--line2)}
+.syn{display:flex;align-items:center;gap:8px;padding:4px;border-radius:7px;cursor:default}
+.farmBar{margin:0 4px 6px 40px;font-size:11px;color:var(--muted)}
+.farmBar .lbl{display:flex;justify-content:space-between;margin-bottom:2px}
+.farmBar .bar{height:6px;background:var(--well);border-radius:4px;overflow:hidden}
+.farmBar .bar div{height:100%;background:linear-gradient(90deg,#8ce99a,#ffd43b)}
+.syn:hover{background:var(--panel2)}
+.syn.off{opacity:.5}
+.badge{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--deep);border:2px solid var(--line2);flex:none}
+.syn .nm{font-weight:800;font-size:12.5px}
+.syn .steps{font-size:11px;color:var(--muted)}
+.syn .steps b{color:var(--text)}
+.syn .cnt{margin-left:auto;font-weight:800;font-size:15px}
+.dm{margin:5px 0}
+.dm .top{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+.dm .top .v{margin-left:auto;font-variant-numeric:tabular-nums}
+.dm .top .sub{font-size:10.5px;color:var(--muted);font-weight:600}
+.dm .bar{height:7px;border-radius:3px;background:var(--well);overflow:hidden;margin-top:2px}
+.dm .bar div{height:100%;border-radius:3px}
+.dm.dead{opacity:.45}
+.dmSec{font-size:11px;font-weight:800;margin:8px 0 2px;display:flex;justify-content:space-between}
+#evTxt{display:flex;gap:6px;flex-wrap:wrap}
+.evChip{background:#2a2410;border:1px solid #5c4d1a;color:#ffe066;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;cursor:default}
+.evChip.battle{background:#2a1424;border-color:#5c2a4d;color:#f783ac}
+.mvp{display:inline-flex !important;align-items:center;gap:12px;text-align:left;font-size:14px !important;border:2px solid var(--gold)}
+.mvp .lbl{font-size:12px;color:var(--gold);font-weight:900;letter-spacing:1px}
+.pl{display:flex;align-items:center;gap:6px;padding:5px 4px;border-radius:7px}
+.pl.me{background:var(--me)}
+.pl.opp{outline:1px solid var(--red)}
 .pl.dead{opacity:.35}
-.pl .res{width:66px;text-align:right;color:var(--muted)}
-.syn{font-size:12px;padding:2px 0;color:var(--muted)}
-.syn.a1{color:#cfd6e6}.syn.a2{color:var(--gold);font-weight:700}
-#log{font-size:12px;color:var(--muted);max-height:150px;overflow:auto;line-height:1.5}
-.help{font-size:12px;color:var(--muted);line-height:1.6}
+.pl .bar{flex:1;height:6px;background:var(--well);border-radius:3px;overflow:hidden}
+.pl .bar div{height:100%}
+.pl .lf{width:26px;text-align:right;font-weight:800}
+.pl .stk{font-size:11px;font-weight:800;width:34px;text-align:center;border-radius:4px}
+.stk.win{background:#4a2410;color:#ffa94d}
+.stk.lose{background:#11304a;color:#74c0fc}
+#log{font-size:11.5px;line-height:1.6;color:var(--muted);max-height:220px;overflow:auto}
+#tip{position:fixed;z-index:50;pointer-events:none;display:none;width:310px;background:var(--tipbg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:12px;line-height:1.55}
+#tip .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#tip .nm{font-size:15px;font-weight:800}
+#tip .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0}
+#tip .rl{color:var(--muted);font-size:11px;width:30px}
+#tip .tag{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border-radius:6px;padding:2px 7px 2px 3px;font-size:11.5px}
+#tip .grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 8px;background:var(--panel2);border-radius:7px;padding:6px 8px;margin:6px 0}
+#tip .grid span:nth-child(odd){color:var(--muted)}
+#tip .sk{background:var(--panel2);border-radius:7px;padding:6px 8px;margin-bottom:6px}
+#tip .sk b{color:#ffe066}
+#tip .lv3{border:1px dashed #5c4d1a;border-radius:7px;padding:5px 8px;color:#a8946a}
+#tip .lv3.on{border-color:var(--gold);color:var(--gold);background:#2a2410}
+#tip .ft{display:flex;justify-content:space-between;color:var(--muted);margin-top:6px;font-size:11px}
+#ghost{position:fixed;z-index:70;pointer-events:none;display:none;transform:translate(-50%,-50%)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40}
+#modal .box{background:var(--panel);border-radius:12px;padding:18px;max-width:780px;width:92%}
+#modal h2{margin:0 0 4px;font-size:18px}
+#modal .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+#modal .opt{background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:12px;padding:18px 14px;cursor:pointer;border:2px solid var(--line2);min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;transition:transform .12s,border-color .12s}
+#modal .opts.vcards .opt{min-height:250px;justify-content:flex-start;padding-top:26px}
+#modal .opt .vic{font-size:46px;line-height:1;margin-bottom:8px}
+#modal .opt .vk{font-size:11px;letter-spacing:.08em;color:var(--gold);font-weight:800}
+#modal .opt:hover{transform:translateY(-5px)}
+#modal .opt:hover{border-color:var(--gold)}
+#modal .opt b{display:block;font-size:14px;margin-bottom:5px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#toast div{background:var(--tipbg);border:1px solid var(--line2);border-radius:8px;padding:7px 14px;font-weight:700;animation:fade 2.6s forwards}
+@keyframes fade{0%{opacity:0;transform:translateY(-6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.muted{color:var(--muted)}
+kbd{background:var(--well);border-radius:3px;padding:0 4px;font-size:10px}
 </style>
+<script>document.write('<link rel="stylesheet" href="ui/theme.css?v='+Date.now()+'">')</script>
 </head>
-<body>
-<div id="app">
-  <header id="hud"></header>
-  <div class="main">
-    <canvas id="cv" width="560" height="560"></canvas>
-    <div class="controls" id="controls"></div>
-    <div class="box"><h3 id="boardTitle">경기장 출전</h3><div class="row" id="board"></div></div>
-    <div class="box"><h3>대기석 (최대 8)</h3><div class="row" id="bench"></div></div>
-    <div class="box"><h3>상점</h3><div class="row" id="shop"></div></div>
+<body class="theme-a">
+<div id="top">
+  <div class="big" id="roundTxt">라운드 1</div>
+  <div id="timerWrap"><div id="phaseTxt">정비</div><div id="timerBar"><div id="timerFill"></div></div></div>
+  <div class="stat" title="라이프">❤️ <span id="lifeTxt">100</span></div>
+  <div class="stat" title="골드 (10골드마다 이자 1, 최대 5)">🪙 <span id="goldTxt">0</span> <span class="sub" id="intTxt"></span></div>
+  <div id="lvBox" title="플레이어 레벨 = 출전할 수 있는 볼 수. 라운드마다 XP +2, 골드로 XP 구매 가능">
+    <div><div style="font-weight:800" id="lvTxt">플레이어 Lv.1</div><div id="xpBar"><div id="xpFill"></div></div><div class="sub" id="xpTxt"></div></div>
   </div>
-  <div class="side">
-    <div class="box"><h3>플레이어</h3><div id="players"></div></div>
-    <div class="box"><h3>내 시너지 (출전 중인 공 기준)</h3><div id="syn"></div></div>
-    <div class="box"><h3>기록</h3><div id="log"></div></div>
-    <div class="box help">
-      <b>조작</b><br>
-      상점 카드 클릭: 구매<br>
-      대기석 공 클릭: 출전 / 출전 중인 공 클릭: 대기석으로<br>
-      공 카드 우클릭: 판매<br>
-      같은 공 같은 레벨 3개: 자동 합성 (Lv.2, Lv.3)<br>
-      카드에 마우스를 올리면 능력 설명
+  <div class="stat" id="streakTxt"></div>
+  <div id="evTxt"></div>
+  <button class="primary" id="readyBtn">준비 완료 ▶</button>
+  <span class="muted">속도</span>
+  <button data-spd="1" class="on">1x</button><button data-spd="2">2x</button><button data-spd="4">4x</button>
+  <button id="skipBtn" title="남은 전투를 바로 계산">결과 ⏭</button>
+  <button id="setBtn" title="환경설정">⚙</button>
+</div>
+<div id="app">
+  <div>
+    <div class="panel"><h3>시너지 (출전 중인 볼 기준, 같은 볼은 1번)</h3><div id="synList"></div></div>
+    <div class="panel" id="dmgPanel" style="display:none"><h3 id="dmgHead">딜량</h3><div id="dmgList"></div></div>
+  </div>
+  <div>
+    <div id="arenaWrap"><canvas id="cv"></canvas><div id="banner"></div></div>
+    <div class="rowHead"><span id="boardHead">출전</span><span class="muted">볼을 끌어서 아래쪽(내 진영)에 놓기 · 우클릭 = 판매(40%)</span></div>
+    <div class="rowHead" style="margin-top:4px"><span>대기석</span><span class="muted" id="benchHead"></span></div>
+    <div id="benchRow"></div>
+    <div id="shopHead"><span id="oddsTxt"></span><span id="incomeTxt"></span></div>
+    <div id="shopWrap">
+      <div id="shopRow"></div>
+      <div id="shopBtns">
+        <button id="xpBtn">⬆ 레벨업</button>
+        <button id="rollBtn">🔄 리롤 2</button>
+        <button id="lockBtn">🔓 잠금</button>
+      </div>
     </div>
+    <div class="muted" style="margin-top:6px;font-size:11px"><kbd>Space</kbd> 준비 완료 · <kbd>D</kbd> 리롤 · <kbd>F</kbd> XP 구매 · 볼에 마우스를 올리면 스탯창</div>
+  </div>
+  <div>
+    <div class="panel"><h3>플레이어</h3><div id="plList"></div></div>
+    <div class="panel"><h3>라운드 일정</h3><div id="schedList"></div></div>
   </div>
 </div>
+<div id="tip"></div>
+<div id="ghost"></div>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast"></div>
+<div id="fxLayer"></div>
+<div id="start"><canvas id="startCv"></canvas><div class="startBox">
+  <div class="startTitle">볼 배틀 오토</div>
+  <div class="startSub">8명이 겨루는 오토 볼 배틀</div>
+  <button class="primary" id="startBtn">시작</button>
+  <button id="startSetBtn">환경설정</button>
+</div></div>
+<div id="settings"><div class="box">
+  <h2>환경설정</h2>
+  <div class="setSec">테마</div>
+  <div class="themeChips">
+    <button data-theme="a"><i style="background:linear-gradient(135deg,#2a1050,#7c4dff 45%,#ff3df0 70%,#22e6ff)"></i>네온 아케이드</button>
+    <button data-theme="b"><i style="background:linear-gradient(135deg,#000 0 40%,#ffe600 40% 60%,#ff4545 60% 78%,#2ec5ff 78%)"></i>레트로 오락실</button>
+    <button data-theme="c"><i style="background:radial-gradient(circle at 70% 35%,#ff9f43 0 14%,transparent 15%),radial-gradient(circle at 25% 70%,#48dbfb 0 9%,transparent 10%),linear-gradient(135deg,#070b1f,#1b2560)"></i>우주 탐험</button>
+    <button data-theme="d"><i style="background:linear-gradient(135deg,#0a1420,#12304a 50%,#ff8a3d 75%,#5ad1ff)"></i>e스포츠 중계</button>
+  </div>
+  <div class="setSec">소리</div>
+  <label class="vol"><span>전체</span><input type="range" id="volMaster" min="0" max="100"><b id="volMasterV"></b></label>
+  <label class="vol"><span>효과음</span><input type="range" id="volSfx" min="0" max="100"><b id="volSfxV"></b></label>
+  <label class="vol"><span>배경음</span><input type="range" id="volBgm" min="0" max="100"><b id="volBgmV"></b></label>
+  <label class="mute"><input type="checkbox" id="volMute"> 음소거</label>
+  <div style="text-align:right;margin-top:14px"><button class="primary" id="setClose">닫기</button></div>
+</div></div>
+<script>document.write('<script src="engine.js?v='+Date.now()+'"><\/script>'); for(const f of ['settings','audio','fx','start']) document.write('<script src="ui/'+f+'.js?v='+Date.now()+'"><\/script>');</script>   <!-- 항상 최신 엔진 (브라우저 캐시 방지) -->
 <script>
 'use strict';
-// ===================== 데이터 =====================
-const ELEM = {
-  fire:{n:'불꽃',i:'🔥',c:'#ff6b3d'}, lightning:{n:'번개',i:'⚡',c:'#ffd23f'},
-  ice:{n:'얼음',i:'🧊',c:'#6fd3ff'}, nature:{n:'자연',i:'🌿',c:'#5fd068'}, poison:{n:'독',i:'☠',c:'#b46cff'}
+const $=id=>document.getElementById(id);
+attachCanvas($('cv'));
+HOOK.noBanner=true;
+applyTune(true);   // 실험실의 Claude 조정안 숫자 사용
+
+// ================= 규칙 =================
+const PREP_TIME=30, BENCH=8, SHOP_N=5, REROLL=2, SELL_RATE=0.4, START_GOLD=3, XP_COST=4, XP_BUY=4, XP_ROUND=2, MAX_LV=10;
+const XP_NEED={1:2,2:4,3:6,4:10,5:12,6:14,7:16,8:20,9:24};   // 2026-12-01 작성자: 초반 간격 넓히고 후반 출전 해제 간격 좁힘. 이전 {2,2,4,8,12,16,24,32,40}   // 다음 레벨까지 필요한 XP (경제 시뮬레이터 v2로 확정, 2026-11-30)
+const CAP_BY_LV={1:1,2:2,3:3,4:4,5:5,6:6,7:6,8:7,9:7,10:8};   // 2026-12-01: 출전 6칸을 Lv.7 → Lv.6으로. 이전 6:5   // 플레이어 Lv → 최대 출전 수, 최대 8 (작성자 피드백: 너무 느림 → Lv.6·9만 확률만 좋아짐)
+const POOL_SIZE={1:22,2:18,3:13,4:10,5:9};   // Ⅴ도 3성급(9개)이 가능하게
+const ODDS={1:[100,0,0,0,0],2:[100,0,0,0,0],3:[75,25,0,0,0],4:[55,35,10,0,0],5:[45,35,18,2,0],6:[33,38,24,5,0],
+  7:[25,33,30,10,2],8:[20,28,32,16,4],9:[14,22,30,24,10],10:[8,17,30,27,18]};
+const BOSS_ROUNDS=[11,18];   // 보스 라운드 (작성자 요청 2026-11-30: 크고 강한 적, Ⅴ★★ 수준 공격 + 높은 체력)
+const PVE_ROUNDS=[1,2,3,9,11,15,18,21], CHOICE_ROUNDS=[5,12,17], AUG_ROUNDS=[4,10,16];   // 증강: 2026-12-01 작성자
+const baseIncome=r=>r<=1?3:r===2?4:5;
+const streakGold=n=>n<2?0:n<=3?1:n===4?2:3;
+const interestOf=p=>Math.min(5,Math.floor(p.gold/10))+(G.round+1<=p.intBonusUntil?2:0);
+const baseDmg=r=>3+Math.floor((r-1)/3);
+const copiesOf=lv=>Math.pow(3,lv-1);
+const sellValue=(u,p)=>Math.round(BY[u.id].grade*copiesOf(u.lv)*((p||(G&&G.players&&me()))&&(p||me()).clearance&&G.phase==='prep'?1:SELL_RATE));
+const priceOf=(id,p)=>p&&p.coupon?0:Math.max(1,BY[id].grade-(p&&p.sale?1:0));
+const RN=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];                       // 볼 레벨(희귀도) 표기
+const GHEX={1:'#adb5bd',2:'#51cf66',3:'#4dabf7',4:'#c77dff',5:'#ffd23f'};
+const starTxt=lv=>'★'.repeat(lv);                     // 성급(합성 단계) 표기
+const MY_TOP=310;                                     // 내 진영: 이 선 아래
+
+// ================= 아이콘 =================
+const ICON={
+ '노력':'<path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11"/>',
+ '용맹':'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+ '바늘':'<path d="M4 20L15.5 8.5"/><path d="M15.5 8.5c1.5-1.5 3.5-4.2 4.6-3.1s-1.6 3.1-3.1 4.6z"/>',
+ '흡수':'<path d="M12 3c3.2 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.8-6.8 6-11z"/><path d="M8.5 13.5h7M12 10v7"/>',
+ '출혈':'<path d="M12 3c3.2 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.8-6.8 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+ '인내':'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+ '풀':'<path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19l8-8"/>',
+ '저격':'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+ '즉발':'<path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.4 4.3 3 5.1V19h8v-3.9c1.6-.8 3-2.5 3-5.1a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="14.5" cy="10.5" r="1.4"/><path d="M10.5 19v2M13.5 19v2"/>',
+ '돌진':'<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
+ '공포':'<path d="M6 20.5V11a6 6 0 0 1 12 0v9.5l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>',
+ '무자비':'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12.5 7.6l-2 3.4 3 1.6-2 3.6"/>',
+ '화염':'<path d="M12 3c1 4 5.5 5.6 5.5 10.3a5.5 5.5 0 0 1-11 0c0-2.6 1.6-3.9 2.2-5.4.8 1.6 1.6 2.2 2.6 2.2 0-2.6-.4-4.6.7-7.1z"/>',
+ '가혹':'<path d="M12 21C6 16.5 3 13 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4-3 7.5-9 12z"/><path d="M12 8l-2 4 3 1.5-2 4"/>',
+ '강철':'<path d="M4 9h13a3 3 0 0 1 3 3v1H4z"/><path d="M8 13v4M16 13v4M6 20h12"/><path d="M17 9V6"/>',
+ '기계':'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.1 2.1M16.9 16.9L19 19M5 19l2.1-2.1M16.9 7.1L19 5"/>',
+ knight:'<path d="M20 4L9.5 14.5M20 4v5M20 4h-5M7 12.5l4.5 4.5M4.5 19.5l3.5-3.5"/>',
+ assassin:'<path d="M12 2l2.2 4.2V15h-4.4V6.2z"/><path d="M7.5 15h9M12 15v6.5"/>',
+ engineer:'<circle cx="15.5" cy="8.5" r="4.5"/><path d="M15.5 6.5v4M12.3 11.7L4 20"/>',
+ farmer:'<path d="M12 22V8"/><path d="M12 8c-3 0-4.2-2-4.2-5 3 0 4.2 2 4.2 5zM12 8c3 0 4.2-2 4.2-5-3 0-4.2 2-4.2 5zM12 14c-3 0-4.2-2-4.2-5 3 0 4.2 2 4.2 5zM12 14c3 0 4.2-2 4.2-5-3 0-4.2 2-4.2 5z"/>',
+ chef:'<path d="M7 14v6h10v-6"/><path d="M7 14a4 4 0 0 1-.8-7.9A4 4 0 0 1 12 4a4 4 0 0 1 5.8 2.1A4 4 0 0 1 17 14z"/><path d="M7 17h10"/>',
+ psychic:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".8"/>',
+ musician:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ sports:'<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
 };
-const ROLE = {
-  tank:{n:'탱커',i:'🛡',hp:950,atk:34,spd:130,r:25,cm:0.8},
-  assault:{n:'돌격',i:'⚔',hp:620,atk:48,spd:250,r:20,cm:1.4},
-  archer:{n:'사수',i:'🏹',hp:460,atk:42,spd:160,r:18,cm:0.3,iv:1.1},
-  mage:{n:'마법',i:'✨',hp:500,atk:40,spd:150,r:19,cm:0.4,iv:4},
-  support:{n:'지원',i:'🔧',hp:560,atk:30,spd:160,r:19,cm:0.4,iv:3}
+const ICOL={'노력':'#f59f00','용맹':'#ff6b6b','바늘':'#ced4da','출혈':'#e03131','흡수':'#f06595','인내':'#9775fa','풀':'#51cf66','저격':'#22b8cf','즉발':'#f1f3f5','가혹':'#c92a2a','강철':'#a5b4c4','돌진':'#fd7e14','공포':'#b197fc','화염':'#ff922b','무자비':'#e64980','기계':'#adb5bd',
+  knight:'#74c0fc',assassin:'#b197fc',engineer:'#ffd43b',farmer:'#8ce99a',chef:'#ffa8a8',psychic:'#e599f7',sports:'#ff922b',musician:'#f2c14e'};
+const icon=(k,size,col)=>`<svg viewBox="0 0 24 24" width="${size||16}" height="${size||16}" fill="none" stroke="${col||ICOL[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const icDot=(k,s)=>`<span class="ic" title="${JOBS[k]||k}" ${s?`style="width:${s}px;height:${s}px"`:''}>${icon(k,s?s-6:13)}</span>`;
+const icRow=d=>`<span class="icrow">${icDot(d.job)}<span class="sep"></span>${d.traits.map(k=>icDot(k)).join('')}</span>`;   // 직업 | 속성
+const synName=k=>JOBS[k]||k;
+const synDef=k=>JOBSYN[k]||TRAITS[k];
+
+// ================= 야생 볼 (PvE) =================
+const WILD={
+ slime:{id:'slime',job:'wild',grade:0,name:'슬라임볼',color:'#8ce99a',hp:45,atk:6,traits:[],spd:'느림',type:'근접',range:'매우 짧음',aspd:'느림',skill:'',cd:1e9,r:16,p:{},desc:()=>''},
+ bigslime:{id:'bigslime',job:'wild',grade:0,name:'왕슬라임볼',color:'#40c057',hp:110,atk:10,traits:[],spd:'느림',type:'근접',range:'매우 짧음',aspd:'느림',skill:'',cd:1e9,r:23,p:{},desc:()=>''},
+ golem:{id:'golem',job:'wild',grade:0,name:'바위골렘볼',color:'#adb5bd',hp:220,atk:18,traits:[],spd:'매우 느림',type:'근접',range:'매우 짧음',aspd:'느림',skill:'',cd:1e9,r:27,p:{},desc:()=>''},
+ titan:{id:'titan',job:'wild',grade:0,boss:true,name:'거인골렘볼',color:'#868e96',hp:3200,atk:85,traits:[],spd:'매우 느림',type:'근접',range:'보통',aspd:'느림',skill:'지면 강타',cd:6,r:44,p:{dmg:110},desc:p=>`주변을 내려쳐 ${p.dmg} 피해 + 밀쳐냄`},
+ dragon:{id:'dragon',job:'wild',grade:0,boss:true,name:'화염용볼',color:'#e03131',hp:2600,atk:65,traits:[],spd:'느림',type:'방사',range:'김',aspd:'느림',skill:'화염 숨결',cd:5,r:40,p:{dps:95,dur:3},desc:p=>`일직선으로 불을 뿜어 ${p.dur}초 동안 초당 ${p.dps}`},
 };
-const SYN_DESC = {
-  fire:['화상 피해 +30%','화상 3중첩 시 폭발'],
-  lightning:['연쇄 대상 +1','공격 5회마다 낙뢰'],
-  ice:['감속 효과 강화','감속/빙결된 적 받는 피해 +25%'],
-  nature:['아군 초당 1% 재생','첫 번째로 쓰러진 아군 부활'],
-  poison:['중독 지속시간 +50%','중독된 적 회복 불가'],
-  tank:['탱커 체력 +20%','아군 받는 피해 -15%'],
-  assault:['돌격 이동속도 +20%','돌격 충돌 피해 2배'],
-  archer:['사수 공격속도 +20%','투사체가 벽에 1회 튕김'],
-  mage:['스킬 주기 -20%','전투 시작 즉시 스킬'],
-  support:['지원 대상 +1','지원 효과 아군 전체']
-};
-const TYPE_NAME = t => ELEM[t] ? ELEM[t].i+' '+ELEM[t].n : ROLE[t].i+' '+ROLE[t].n;
-const STAR_COLOR = [null,'#9aa0a6','#4caf50','#2196f3','#b04cd9','#ffb300'];
-const LV_MUL = [1,1.8,3.2];
-const POOL_BY_STAR = [0,18,15,12,10,8];
+for(const k in WILD) BY[k]=WILD[k];
+const WILD_ROUND={1:[['slime',1],['slime',1]],2:[['slime',1],['slime',1],['slime',1]],3:[['slime',1],['slime',1],['bigslime',1]],
+  9:[['golem',2],['bigslime',2],['slime',2],['slime',2]],11:[['titan',1],['bigslime',2],['bigslime',2]],18:[['dragon',1],['titan',1]],15:[['golem',2],['golem',2],['bigslime',2],['bigslime',2],['slime',2]],21:[['golem',3],['golem',3],['bigslime',3],['bigslime',3],['slime',3]]};
 
-const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
-
-const DEFS = [
- // 불꽃
- {id:'charcoal',name:'숯덩이',elem:'fire',role:'tank',star:1,desc:'충돌한 적에게 화상',
-  hitDealt(B,m,t){B.burn(t,m.atk*0.4,3,m)}},
- {id:'comet',name:'혜성',elem:'fire',role:'assault',star:2,desc:'매우 빠른 돌진, 충돌 시 화상',spdMul:1.15,
-  hitDealt(B,m,t){B.burn(t,m.atk*0.35,3,m)}},
- {id:'firearrow',name:'불화살',elem:'fire',role:'archer',star:3,desc:'화염 화살, 명중 시 화상',proj:{color:'#ff6b3d'},
-  projHit(B,m,t){B.burn(t,m.atk*0.4,3,m)}},
- {id:'pyro',name:'화염술사',elem:'fire',role:'mage',star:4,desc:'가장 가까운 적 위치에 폭발 (범위 피해 + 화상)',
-  skill(B,m){const t=B.nearestEnemy(m); if(!t)return; B.ring(t.x,t.y,90,'#ff6b3d');
-   for(const e of B.enemies(m)) if(dist(e,t)<90+e.r){B.deal(e,m.atk*1.6,m); B.burn(e,m.atk*0.3,3,m);}}},
- {id:'phoenix',name:'불사조',elem:'fire',role:'support',star:5,desc:'아군 전체에 점화 부여(공격 시 화상). 쓰러지면 1회 부활',revive:true,
-  skill(B,m){for(const a of B.allies(m)){a.st.ignite=3; a.igniteDps=m.atk*0.25;} B.ring(m.x,m.y,60,'#ff6b3d');}},
- // 번개
- {id:'battery',name:'배터리',elem:'lightning',role:'support',star:1,desc:'주변 아군 이동속도 증가',
-  skill(B,m){const s=B.syn(m).support; const R=s>=2?9999:s>=1?225:150; B.ring(m.x,m.y,Math.min(R,200),'#ffd23f');
-   for(const a of B.allies(m)) if(dist(a,m)<R){a.st.haste=2.5;}}},
- {id:'rod',name:'피뢰침',elem:'lightning',role:'tank',star:2,desc:'공격받으면 번개 연쇄 반격',
-  hitTaken(B,m,a){ if(!m.rodCd||B.t>m.rodCd){m.rodCd=B.t+0.5; B.chain(m,a,m.atk*0.8,2);} }},
- {id:'flash',name:'섬광',elem:'lightning',role:'assault',star:3,iv:3,desc:'주기적으로 순간 대시, 충돌 시 연쇄 번개',
-  skill(B,m){const t=B.nearestEnemy(m); if(!t)return; const d=dist(m,t)||1; m.vx=(t.x-m.x)/d; m.vy=(t.y-m.y)/d; m.st.dash=0.6;},
-  hitDealt(B,m,t){B.chain(m,t,m.atk*0.5,2)}},
- {id:'railgun',name:'레일건',elem:'lightning',role:'archer',star:4,iv:1.7,desc:'모든 적을 관통하는 광선',proj:{pierce:99,speed:900,dmg:1.3,color:'#ffd23f',r:4}},
- {id:'storm',name:'폭풍',elem:'lightning',role:'mage',star:5,desc:'무작위 적 4명에게 낙뢰',
-  skill(B,m){const es=B.enemies(m).sort(()=>Math.random()-0.5).slice(0,4);
-   for(const e of es){B.line(e.x,0,e.x,e.y,'#ffd23f'); B.deal(e,m.atk*1.4,m);}}},
- // 얼음
- {id:'icewall',name:'빙벽',elem:'ice',role:'tank',star:3,desc:'충돌한 적 감속',
-  hitDealt(B,m,t){B.slow(t,0.5,2,m)}},
- {id:'icelance',name:'빙창',elem:'ice',role:'assault',star:4,desc:'충돌한 적을 잠시 빙결',
-  hitDealt(B,m,t){B.freeze(t,0.7)}},
- {id:'glacier',name:'빙하저격',elem:'ice',role:'archer',star:5,iv:1.8,desc:'강력한 빙결 탄환',proj:{dmg:1.9,speed:650,color:'#6fd3ff',r:6},
-  projHit(B,m,t){B.freeze(t,1)}},
- {id:'snowflake',name:'눈송이',elem:'ice',role:'mage',star:1,desc:'주변에 냉기 파동 (피해 + 감속)',
-  skill(B,m){B.ring(m.x,m.y,120,'#6fd3ff'); for(const e of B.enemies(m)) if(dist(e,m)<120+e.r){B.deal(e,m.atk,m); B.slow(e,0.6,2,m);}}},
- {id:'frostshield',name:'서리방패',elem:'ice',role:'support',star:2,desc:'체력이 낮은 아군에게 보호막',
-  skill(B,m){const s=B.syn(m).support; const n=s>=2?99:s>=1?2:1;
-   const al=B.allies(m).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp).slice(0,n);
-   for(const a of al){a.st.shield+=m.atk*3; B.ring(a.x,a.y,a.r+8,'#6fd3ff');}}},
- // 자연
- {id:'oldtree',name:'고목',elem:'nature',role:'tank',star:4,desc:'매초 최대 체력의 2% 재생',
-  tick(B,m,dt){B.heal(m,m.maxhp*0.02*dt,true)}},
- {id:'beast',name:'야수',elem:'nature',role:'assault',star:5,desc:'체력이 낮을수록 강해짐 + 피해의 30% 흡혈',
-  atkMul(m){return 1+1.5*(1-m.hp/m.maxhp)}, hitDealt(B,m,t,d){B.heal(m,d*0.3)}},
- {id:'seed',name:'씨앗',elem:'nature',role:'archer',star:1,desc:'명중 시 피해의 50%만큼 회복',proj:{color:'#5fd068'},
-  projHit(B,m,t,d){B.heal(m,d*0.5)}},
- {id:'vine',name:'덩굴술사',elem:'nature',role:'mage',star:2,desc:'가까운 적 2명 속박 + 피해',
-  skill(B,m){const es=B.enemies(m).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2);
-   for(const e of es){B.line(m.x,m.y,e.x,e.y,'#5fd068'); B.root(e,1.5); B.deal(e,m.atk,m);}}},
- {id:'petal',name:'꽃잎',elem:'nature',role:'support',star:3,desc:'아군 전체 회복',
-  skill(B,m){for(const a of B.allies(m)){B.heal(a,m.atk*1.5);} B.ring(m.x,m.y,70,'#5fd068');}},
- // 독
- {id:'plague',name:'역병',elem:'poison',role:'tank',star:5,desc:'주변 적 지속 중독, 쓰러지면 독 폭발',
-  tick(B,m,dt){m.aura=(m.aura||0)-dt; if(m.aura<=0){m.aura=1; B.ring(m.x,m.y,110,'rgba(180,108,255,.5)');
-   for(const e of B.enemies(m)) if(dist(e,m)<110+e.r) B.poison(e,m.atk*0.3,2,m);}},
-  death(B,m){B.ring(m.x,m.y,150,'#b46cff'); for(const e of B.enemies(m)) if(dist(e,m)<150+e.r){B.deal(e,m.atk*2,m); B.poison(e,m.atk*0.3,3,m);}}},
- {id:'thorn',name:'가시',elem:'poison',role:'assault',star:1,desc:'충돌 시 중독',
-  hitDealt(B,m,t){B.poison(t,m.atk*0.25,4,m)}},
- {id:'needle',name:'독침',elem:'poison',role:'archer',star:2,iv:0.55,desc:'독침 연사, 명중 시 중독',proj:{dmg:0.5,color:'#b46cff',r:4},
-  projHit(B,m,t){B.poison(t,m.atk*0.15,3,m)}},
- {id:'fog',name:'독안개',elem:'poison',role:'mage',star:3,desc:'적 위치에 독 구름 (4초)',
-  skill(B,m){const t=B.nearestEnemy(m); if(!t)return; B.zones.push({x:t.x,y:t.y,r:80,t:4,team:m.team,dps:m.atk*0.6,src:m,col:'rgba(180,108,255,.22)'});}},
- {id:'alchemy',name:'연금술',elem:'poison',role:'support',star:4,desc:'아군에 맹독 부여(공격 시 중독), 적 전체 회복 -50%',
-  skill(B,m){for(const a of B.allies(m)){a.st.venom=3; a.venomDps=m.atk*0.25;} for(const e of B.enemies(m)) e.st.healRed=3; B.ring(m.x,m.y,60,'#b46cff');}},
-];
-const DEF = Object.fromEntries(DEFS.map(d=>[d.id,d]));
-
-// 시너지 계산: 출전한 공 중 '서로 다른 종류' 수 기준, 2개/4개
-function calcSyn(units){
-  const ids=[...new Set(units.map(u=>u.defId))]; const cnt={};
-  for(const id of ids){const d=DEF[id]; cnt[d.elem]=(cnt[d.elem]||0)+1; cnt[d.role]=(cnt[d.role]||0)+1;}
-  const syn={}; for(const k of [...Object.keys(ELEM),...Object.keys(ROLE)]){const c=cnt[k]||0; syn[k]=c>=4?2:c>=2?1:0; syn[k+'_n']=c;}
-  return syn;
-}
-
-// ===================== 전투 엔진 =====================
-const W=560, H=560, TIME_LIMIT=45;
-let ballUid=0;
-class Battle{
-  constructor(unitsA, unitsB, names){
-    this.t=0; this.balls=[]; this.projs=[]; this.zones=[]; this.fx=[]; this.texts=[];
-    this.over=false; this.winner=null; this.names=names||['A','B']; this.hitCd=new Map();
-    this.teams=[{syn:calcSyn(unitsA),reviveUsed:false},{syn:calcSyn(unitsB),reviveUsed:false}];
-    [unitsA,unitsB].forEach((us,team)=>{
-      us.forEach((u,i)=>{
-        const x = team===0 ? 70+Math.random()*120 : W-70-Math.random()*120;
-        const y = (i+0.5)*H/us.length + (Math.random()-0.5)*20;
-        this.balls.push(this.makeBall(u,team,x,y));
-      });
-    });
-  }
-  makeBall(u,team,x,y){
-    const d=DEF[u.defId], rb=ROLE[d.role], syn=this.teams[team].syn;
-    const sm=1+0.3*(d.star-1), lm=LV_MUL[u.lv-1];
-    let maxhp=rb.hp*sm*lm; if(d.role==='tank'&&syn.tank>=1) maxhp*=1.2;
-    let spd=rb.spd*(d.spdMul||1); if(d.role==='assault'&&syn.assault>=1) spd*=1.2;
-    let iv=d.iv||rb.iv||0;
-    if(d.role==='archer'&&syn.archer>=1) iv/=1.2;
-    if(d.role==='mage'&&syn.mage>=1) iv*=0.8;
-    const ang = (team===0?0:Math.PI) + (Math.random()-0.5)*1.6;
-    const b={id:++ballUid,def:d,unit:u,team,x,y,vx:Math.cos(ang),vy:Math.sin(ang),r:rb.r+(u.lv-1)*3,
-      maxhp,hp:maxhp,atk:rb.atk*sm*lm,spd,iv,dead:false,flash:0,attackCount:0,burnStacks:0,
-      st:{burn:0,burnDps:0,poison:0,poisonDps:0,slow:0,slowF:1,freeze:0,root:0,haste:0,shield:0,healRed:0,ignite:0,venom:0,dash:0}};
-    b.cd = iv ? ((d.role==='mage'&&syn.mage>=2)?0.3:iv*(0.4+Math.random()*0.6)) : 0;
-    return b;
-  }
-  syn(b){return this.teams[b.team].syn}
-  alive(){return this.balls.filter(b=>!b.dead)}
-  enemies(b){return this.balls.filter(o=>!o.dead&&o.team!==b.team)}
-  allies(b){return this.balls.filter(o=>!o.dead&&o.team===b.team)}
-  nearestEnemy(b){let best=null,bd=1e9; for(const o of this.enemies(b)){const d=dist(o,b); if(d<bd){bd=d;best=o;}} return best;}
-  ring(x,y,r,col){this.fx.push({k:'ring',x,y,r,col,life:0.4,max:0.4})}
-  line(x1,y1,x2,y2,col){this.fx.push({k:'line',x1,y1,x2,y2,col,life:0.25,max:0.25})}
-  text(x,y,s,col){ if(this.texts.length<80) this.texts.push({x,y,s,col,life:0.7}); }
-
-  deal(t,amt,src,silent){
-    if(t.dead||amt<=0) return 0;
-    if(src){ const ss=this.teams[src.team].syn; if(ss.ice>=2&&(t.st.slow>0||t.st.freeze>0)) amt*=1.25; }
-    if(this.syn(t).tank>=2) amt*=0.85;
-    if(t.st.shield>0){const a=Math.min(t.st.shield,amt); t.st.shield-=a; amt-=a;}
-    t.hp-=amt; if(!silent){ t.flash=0.12; this.text(t.x,t.y-t.r,Math.round(amt),'#fff'); }
-    if(t.hp<=0) this.die(t);
-    return amt;
-  }
-  heal(b,amt,silent){
-    if(b.dead) return;
-    if(b.st.healRed>0) amt*=0.5;
-    const enemyTeam=this.teams[1-b.team]; if(enemyTeam.syn.poison>=2&&b.st.poison>0) amt=0;
-    if(amt<=0) return;
-    const before=b.hp; b.hp=Math.min(b.maxhp,b.hp+amt);
-    if(!silent&&b.hp-before>=1) this.text(b.x,b.y-b.r,'+'+Math.round(b.hp-before),'#7dff8a');
-  }
-  die(b){
-    if(b.def.revive&&!b.revived){b.revived=true; b.hp=b.maxhp*0.5; this.ring(b.x,b.y,50,'#ffb300'); this.text(b.x,b.y,'부활!','#ffb300'); return;}
-    const tm=this.teams[b.team];
-    if(tm.syn.nature>=2&&!tm.reviveUsed){tm.reviveUsed=true; b.hp=b.maxhp*0.4; this.ring(b.x,b.y,50,'#5fd068'); this.text(b.x,b.y,'부활!','#5fd068'); return;}
-    b.dead=true; this.ring(b.x,b.y,b.r*2,'#ffffff');
-    if(b.def.death) b.def.death(this,b);
-  }
-  burn(t,dps,dur,src){
-    if(t.dead) return; const ss=this.teams[src.team].syn;
-    if(ss.fire>=1) dps*=1.3;
-    t.st.burn=Math.max(t.st.burn,dur); t.st.burnDps=Math.max(t.st.burnDps,dps);
-    if(ss.fire>=2){ t.burnStacks++; if(t.burnStacks>=3){ t.burnStacks=0; this.ring(t.x,t.y,60,'#ff9a3d');
-      for(const e of this.enemies(src)) if(dist(e,t)<60+e.r) this.deal(e,src.atk*1.2,src); } }
-  }
-  poison(t,dps,dur,src){
-    if(t.dead) return; if(this.teams[src.team].syn.poison>=1) dur*=1.5;
-    t.st.poison=Math.max(t.st.poison,dur); t.st.poisonDps=Math.max(t.st.poisonDps,dps);
-  }
-  slow(t,f,dur,src){ if(this.teams[src.team].syn.ice>=1) f*=0.75; t.st.slow=Math.max(t.st.slow,dur); t.st.slowF=Math.min(t.st.slowF,f); }
-  freeze(t,dur){ t.st.freeze=Math.max(t.st.freeze,dur); }
-  root(t,dur){ t.st.root=Math.max(t.st.root,dur); }
-  chain(src,first,dmg,n){
-    n+=this.teams[src.team].syn.lightning>=1?1:0;
-    const hit=new Set(); let cur=first, px=src.x, py=src.y;
-    for(let i=0;i<=n&&cur;i++){
-      this.line(px,py,cur.x,cur.y,'#ffd23f'); this.deal(cur,dmg,src); hit.add(cur); px=cur.x; py=cur.y;
-      let nx=null,bd=200; for(const e of this.enemies(src)) if(!hit.has(e)){const d=Math.hypot(e.x-px,e.y-py); if(d<bd){bd=d;nx=e;}}
-      cur=nx;
-    }
-  }
-  shoot(src,tgt){
-    const o=src.def.proj||{}; const sp=o.speed||420; const d=dist(src,tgt)||1;
-    this.projs.push({x:src.x,y:src.y,vx:(tgt.x-src.x)/d*sp,vy:(tgt.y-src.y)/d*sp,team:src.team,src,
-      dmg:src.atk*(o.dmg||1),r:o.r||5,col:o.color||'#fff',pierce:o.pierce||0,hit:new Set(),
-      bounces:this.syn(src).archer>=2?1:0,life:3});
-  }
-  landed(att,tgt){ // 공격이 적중했을 때 공통 처리
-    if(att.st.ignite>0) this.burn(tgt,att.igniteDps,2,att);
-    if(att.st.venom>0) this.poison(tgt,att.venomDps,2,att);
-    if(this.syn(att).lightning>=2){ att.attackCount++; if(att.attackCount%5===0){ this.line(tgt.x,0,tgt.x,tgt.y,'#ffd23f'); this.deal(tgt,att.atk,att); } }
-  }
-  collideHit(att,tgt){
-    const d=att.def, rb=ROLE[d.role];
-    let amt=att.atk*rb.cm; if(d.role==='assault'&&this.syn(att).assault>=2) amt*=2;
-    if(d.atkMul) amt*=d.atkMul(att);
-    const dealt=this.deal(tgt,amt,att);
-    if(d.hitDealt) d.hitDealt(this,att,tgt,dealt);
-    if(tgt.def.hitTaken&&!tgt.dead) tgt.def.hitTaken(this,tgt,att);
-    this.landed(att,tgt);
-  }
-  update(dt){
-    if(this.over) return;
-    this.t+=dt;
-    for(const b of this.balls){
-      if(b.dead) continue; const s=b.st;
-      for(const k of ['burn','poison','slow','freeze','root','haste','healRed','ignite','venom','dash']) if(s[k]>0) s[k]=Math.max(0,s[k]-dt);
-      if(s.burn>0) this.deal(b,s.burnDps*dt,null,true); else s.burnDps=0;
-      if(b.dead) continue;
-      if(s.poison>0) this.deal(b,s.poisonDps*dt,null,true); else s.poisonDps=0;
-      if(b.dead) continue;
-      if(s.slow<=0) s.slowF=1;
-      if(this.syn(b).nature>=1) this.heal(b,b.maxhp*0.01*dt,true);
-      if(b.def.tick) b.def.tick(this,b,dt);
-      b.flash=Math.max(0,b.flash-dt);
-      // 이동
-      if(s.freeze<=0&&s.root<=0){
-        let sp=b.spd*(s.slow>0?s.slowF:1)*(s.haste>0?1.35:1)*(s.dash>0?2.6:1);
-        let m=Math.hypot(b.vx,b.vy); if(m<1e-6){const a=Math.random()*Math.PI*2; b.vx=Math.cos(a); b.vy=Math.sin(a); m=1;}
-        b.vx=b.vx/m*sp; b.vy=b.vy/m*sp;
-        b.x+=b.vx*dt; b.y+=b.vy*dt;
-      }
-      if(b.x<b.r){b.x=b.r; b.vx=Math.abs(b.vx);} if(b.x>W-b.r){b.x=W-b.r; b.vx=-Math.abs(b.vx);}
-      if(b.y<b.r){b.y=b.r; b.vy=Math.abs(b.vy);} if(b.y>H-b.r){b.y=H-b.r; b.vy=-Math.abs(b.vy);}
-      // 스킬/사격
-      if(b.iv&&s.freeze<=0){
-        b.cd-=dt;
-        if(b.cd<=0){
-          b.cd=b.iv;
-          if(b.def.role==='archer'){const t=this.nearestEnemy(b); if(t) this.shoot(b,t);}
-          else if(b.def.skill) b.def.skill(this,b);
-        }
-      }
-    }
-    // 충돌
-    const al=this.alive();
-    for(let i=0;i<al.length;i++) for(let j=i+1;j<al.length;j++){
-      const a=al[i], b=al[j]; if(a.dead||b.dead) continue;
-      const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), rr=a.r+b.r;
-      if(d>=rr||d===0) continue;
-      const nx=dx/d, ny=dy/d, ov=(rr-d)/2;
-      a.x-=nx*ov; a.y-=ny*ov; b.x+=nx*ov; b.y+=ny*ov;
-      const va=a.vx*nx+a.vy*ny, vb=b.vx*nx+b.vy*ny;
-      if(va-vb>0){ a.vx+=(vb-va)*nx; a.vy+=(vb-va)*ny; b.vx+=(va-vb)*nx; b.vy+=(va-vb)*ny; }
-      if(a.team!==b.team){
-        const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;
-        if((this.hitCd.get(key)||0)<=this.t){ this.hitCd.set(key,this.t+0.35); this.collideHit(a,b); if(!b.dead) this.collideHit(b,a); }
-      }
-    }
-    // 투사체
-    for(const p of this.projs){
-      p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
-      if(p.x<0||p.x>W||p.y<0||p.y>H){
-        if(p.bounces>0){p.bounces--; if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1; p.x=Math.max(0,Math.min(W,p.x)); p.y=Math.max(0,Math.min(H,p.y));}
-        else {p.life=0; continue;}
-      }
-      for(const b of this.balls){
-        if(b.dead||b.team===p.team||p.hit.has(b)||p.life<=0) continue;
-        if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+p.r){
-          p.hit.add(b);
-          const dealt=this.deal(b,p.dmg,p.src);
-          if(p.src.def.projHit) p.src.def.projHit(this,p.src,b,dealt);
-          if(b.def.hitTaken&&!b.dead) b.def.hitTaken(this,b,p.src);
-          this.landed(p.src,b);
-          if(p.pierce>0) p.pierce--; else p.life=0;
-        }
-      }
-    }
-    this.projs=this.projs.filter(p=>p.life>0);
-    // 장판
-    for(const z of this.zones){
-      z.t-=dt;
-      for(const b of this.balls) if(!b.dead&&b.team!==z.team&&Math.hypot(b.x-z.x,b.y-z.y)<z.r+b.r){
-        this.deal(b,z.dps*dt,z.src,true); this.poison(b,z.src.atk*0.1,0.5,z.src);
-      }
-    }
-    this.zones=this.zones.filter(z=>z.t>0);
-    for(const f of this.fx) f.life-=dt; this.fx=this.fx.filter(f=>f.life>0);
-    for(const t of this.texts){t.life-=dt; t.y-=30*dt;} this.texts=this.texts.filter(t=>t.life>0);
-    // 종료 판정
-    const a0=this.balls.some(b=>!b.dead&&b.team===0), a1=this.balls.some(b=>!b.dead&&b.team===1);
-    if(!a0||!a1){ this.over=true; this.winner=a0?0:a1?1:null; this.reason='전멸'; }
-    else if(this.t>=TIME_LIMIT){
-      const ratio=tm=>{let h=0,m=0; for(const b of this.balls) if(b.team===tm){m+=b.maxhp; if(!b.dead) h+=Math.max(0,b.hp);} return m?h/m:0;};
-      const r0=ratio(0), r1=ratio(1); this.over=true; this.winner=r0>r1?0:r1>r0?1:null; this.reason='시간 초과 (남은 체력 비율 판정)';
-    }
-  }
-  runHeadless(){ let guard=0; while(!this.over&&guard++<TIME_LIMIT*60+10) this.update(1/60); }
-  survivors(team){return this.balls.filter(b=>!b.dead&&b.team===team)}
-}
-
-// ===================== 렌더링 =====================
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-(function fitDpr(){const dpr=window.devicePixelRatio||1; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);})();
-
-function drawBall(b,teamCol){
-  const d=b.def;
-  ctx.save();
-  if(b.st&&b.st.shield>0){ctx.beginPath(); ctx.arc(b.x,b.y,b.r+6,0,Math.PI*2); ctx.fillStyle='rgba(111,211,255,.25)'; ctx.fill();}
-  ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
-  ctx.fillStyle=b.flash>0?'#ffffff':ELEM[d.elem].c; ctx.fill();
-  ctx.lineWidth=4; ctx.strokeStyle=teamCol; ctx.stroke();
-  ctx.beginPath(); ctx.arc(b.x,b.y,b.r-4,0,Math.PI*2); ctx.lineWidth=2; ctx.strokeStyle=STAR_COLOR[d.star]; ctx.stroke();
-  if(b.st){
-    if(b.st.freeze>0){ctx.fillStyle='rgba(200,240,255,.55)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();}
-    if(b.st.root>0){ctx.strokeStyle='#5fd068'; ctx.lineWidth=3; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(b.x,b.y,b.r+3,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);}
-  }
-  ctx.font=`${Math.round(b.r*0.9)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(ROLE[d.role].i,b.x,b.y+1);
-  // 체력바
-  if(b.maxhp){
-    const w=b.r*2, x=b.x-b.r, y=b.y-b.r-10;
-    ctx.fillStyle='#000a'; ctx.fillRect(x,y,w,5);
-    ctx.fillStyle=teamCol; ctx.fillRect(x,y,w*Math.max(0,b.hp/b.maxhp),5);
-    // 상태 점
-    let sx=x; const dots=[['burn','#ff6b3d'],['poison','#b46cff'],['slow','#6fd3ff']];
-    for(const [k,c] of dots) if(b.st[k]>0){ctx.fillStyle=c; ctx.beginPath(); ctx.arc(sx+3,y-5,3,0,Math.PI*2); ctx.fill(); sx+=8;}
-  }
-  if(b.unit.lv>1){ctx.font='bold 11px sans-serif'; ctx.fillStyle='#fff'; ctx.fillText('Lv'+b.unit.lv,b.x,b.y+b.r+9);}
-  ctx.restore();
-}
-
-function render(){
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#0d0f14'; ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='#262a35'; ctx.lineWidth=1;
-  for(let i=1;i<8;i++){ctx.beginPath(); ctx.moveTo(i*W/8,0); ctx.lineTo(i*W/8,H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*H/8); ctx.lineTo(W,i*H/8); ctx.stroke();}
-  const B=state.myBattle;
-  if((state.phase==='battle'||state.phase==='result')&&B){
-    for(const z of B.zones){ctx.fillStyle=z.col; ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,Math.PI*2); ctx.fill();}
-    for(const b of B.balls) if(!b.dead) drawBall(b,b.team===0?'#4ea1ff':'#ff5470');
-    for(const p of B.projs){ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();}
-    for(const f of B.fx){
-      ctx.globalAlpha=Math.max(0,f.life/f.max); ctx.strokeStyle=f.col; ctx.lineWidth=3; ctx.beginPath();
-      if(f.k==='ring') ctx.arc(f.x,f.y,f.r*(1.2-0.4*f.life/f.max),0,Math.PI*2); else {ctx.moveTo(f.x1,f.y1); ctx.lineTo(f.x2,f.y2);}
-      ctx.stroke(); ctx.globalAlpha=1;
-    }
-    ctx.textAlign='center'; ctx.font='bold 13px sans-serif';
-    for(const t of B.texts){ctx.globalAlpha=Math.min(1,t.life*2); ctx.fillStyle=t.col; ctx.fillText(t.s,t.x,t.y);} ctx.globalAlpha=1;
-    // 상단 정보
-    ctx.font='bold 14px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#4ea1ff'; ctx.fillText(B.names[0]+' ('+B.survivors(0).length+')',10,20);
-    ctx.textAlign='right'; ctx.fillStyle='#ff5470'; ctx.fillText('('+B.survivors(1).length+') '+B.names[1],W-10,20);
-    ctx.textAlign='center'; ctx.fillStyle='#aaa'; ctx.fillText(Math.max(0,TIME_LIMIT-B.t).toFixed(1)+'s',W/2,20);
-    if(state.phase==='result') drawOverlay(state.resultText, state.resultSub);
-  } else if(state.phase==='prep'||state.phase==='over'){
-    const me=state.players[0];
-    ctx.textAlign='center'; ctx.fillStyle='#8a90a0'; ctx.font='bold 18px sans-serif';
-    ctx.fillText('라운드 '+state.round+' · 정비 시간',W/2,40);
-    const n=me.board.length;
-    me.board.forEach((u,i)=>{
-      const cols=Math.min(n,4), row=Math.floor(i/4), col=i%4, rowN=Math.min(4,n-row*4);
-      const x=W/2+(col-(rowN-1)/2)*110, y=200+row*120;
-      drawBall({def:DEF[u.defId],unit:u,x,y,r:ROLE[DEF[u.defId].role].r+(u.lv-1)*3,flash:0},'#4ea1ff');
-      ctx.fillStyle='#e8eaf0'; ctx.font='12px sans-serif'; ctx.fillText(DEF[u.defId].name,x,y+48);
-    });
-    if(!n){ctx.fillStyle='#8a90a0'; ctx.font='14px sans-serif'; ctx.fillText('상점에서 공을 구매해 출전시키세요',W/2,H/2);}
-    if(state.phase==='over') drawOverlay(state.resultText, state.resultSub);
-  }
-}
-function drawOverlay(t,sub){
-  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(0,H/2-60,W,120);
-  ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.font='bold 28px sans-serif'; ctx.fillText(t,W/2,H/2-8);
-  ctx.font='14px sans-serif'; ctx.fillStyle='#ccc'; ctx.fillText(sub||'',W/2,H/2+24);
-}
-
-// ===================== 게임 진행 =====================
-const SHOP_ODDS = { // 레벨별 1~5성 확률(%)
-  1:[100,0,0,0,0],2:[100,0,0,0,0],3:[75,25,0,0,0],4:[55,30,15,0,0],
-  5:[45,33,20,2,0],6:[30,40,25,5,0],7:[19,30,35,15,1],8:[15,20,35,25,5]
-};
-const XP_NEED = {1:2,2:2,3:4,4:8,5:12,6:16,7:20};
-const MAX_LEVEL=8, BENCH_MAX=8, START_LIFE=100;
-let unitUid=0;
-const state={round:1,phase:'prep',players:[],pool:{},matches:[],myBattle:null,speed:1,log:[],resultText:'',resultSub:''};
-
-function newPlayer(i){return {id:i,name:i===0?'나':'봇'+i,isMe:i===0,life:START_LIFE,gold:6,level:3,xp:0,board:[],bench:[],shop:[],streak:0,alive:true,last:''};}
-function log(s){state.log.unshift(s); if(state.log.length>60) state.log.pop();}
-
-function rollShop(p){
-  p.shop=[];
-  for(let i=0;i<5;i++){
-    const odds=SHOP_ODDS[p.level]; let r=Math.random()*100, star=1;
-    for(let s=0;s<5;s++){ if(r<odds[s]){star=s+1;break;} r-=odds[s]; }
-    let pick=null;
-    for(let s=star;s>=1&&!pick;s--){
-      const c=DEFS.filter(d=>d.star===s&&state.pool[d.id]>0); const tot=c.reduce((a,d)=>a+state.pool[d.id],0);
-      let x=Math.random()*tot; for(const d of c){ if(x<state.pool[d.id]){pick=d.id;break;} x-=state.pool[d.id]; }
-    }
-    p.shop.push(pick);
-  }
-}
-const allUnits = p => [...p.board,...p.bench];
-function canBuy(p,id){
-  if(!id||p.gold<DEF[id].star) return false;
-  if(p.bench.length<BENCH_MAX||(p.isMe&&p.board.length<p.level)) return true;
-  return allUnits(p).filter(u=>u.defId===id&&u.lv===1).length>=2; // 합성되면 자리 생김
-}
-function buy(p,i){
-  const id=p.shop[i]; if(!canBuy(p,id)) return false;
-  p.gold-=DEF[id].star; state.pool[id]--; p.shop[i]=null;
-  const u={uid:++unitUid,defId:id,lv:1};
-  if(p.isMe&&p.board.length<p.level) p.board.push(u); else p.bench.push(u);
-  checkMerge(p); return true;
-}
-function checkMerge(p){
-  let merged=true;
-  while(merged){
-    merged=false;
-    for(const lv of [1,2]){
-      const groups={};
-      for(const u of allUnits(p)) if(u.lv===lv)(groups[u.defId]=groups[u.defId]||[]).push(u);
-      for(const id in groups){
-        const g=groups[id]; if(g.length<3) continue;
-        const three=[...g.filter(u=>p.board.includes(u)),...g.filter(u=>p.bench.includes(u))].slice(0,3);
-        const keep=three[0]; keep.lv=lv+1;
-        for(const u of three.slice(1)){ p.board=p.board.filter(x=>x!==u); p.bench=p.bench.filter(x=>x!==u); }
-        if(p.isMe) log(`✨ ${DEF[id].name} Lv.${lv+1} 합성!`);
-        merged=true; break;
-      }
-      if(merged) break;
-    }
-  }
-}
-function sellValue(u){return DEF[u.defId].star*Math.pow(3,u.lv-1);}
-function sell(p,u){
-  p.board=p.board.filter(x=>x!==u); p.bench=p.bench.filter(x=>x!==u);
-  p.gold+=sellValue(u); state.pool[u.defId]+=Math.pow(3,u.lv-1);
-}
-function addXp(p,n){ p.xp+=n; while(p.level<MAX_LEVEL&&p.xp>=XP_NEED[p.level]){p.xp-=XP_NEED[p.level]; p.level++;} if(p.level>=MAX_LEVEL) p.xp=0; }
-function reroll(p){ if(p.gold<2) return false; p.gold-=2; rollShop(p); return true; }
-function buyXp(p){ if(p.gold<4||p.level>=MAX_LEVEL) return false; p.gold-=4; addXp(p,4); return true; }
-const power = u => DEF[u.defId].star*[1,2.2,4][u.lv-1];
-
-function botPrep(p){
-  rollShop(p);
-  if(p.gold>=14&&p.level<MAX_LEVEL&&Math.random()<0.6) buyXp(p);
-  for(let pass=0;pass<3;pass++){
-    let bought=true;
-    while(bought){
-      bought=false;
-      const types=new Set(allUnits(p).flatMap(u=>[DEF[u.defId].elem,DEF[u.defId].role]));
-      let best=-1,bs=-1;
-      p.shop.forEach((id,i)=>{
-        if(!canBuy(p,id)) return; const d=DEF[id];
-        const dup=allUnits(p).filter(u=>u.defId===id).length;
-        const sc=dup*3+(types.has(d.elem)?1:0)+(types.has(d.role)?1:0)+d.star*0.6+Math.random();
-        if(sc>bs){bs=sc;best=i;}
-      });
-      const full=allUnits(p).length>=p.level+BENCH_MAX-2;
-      if(best>=0&&(bs>=2.5||allUnits(p).length<p.level)&&!(full&&bs<3)&&p.gold-DEF[p.shop[best]].star>=(p.gold>20?10:0)){buy(p,best); bought=true;}
-    }
-    if(p.gold>=12&&pass<2) reroll(p); else break;
-  }
-  arrange(p);
-}
-function arrange(p){
-  const all=allUnits(p).sort((a,b)=>power(b)-power(a));
-  p.board=all.slice(0,p.level); p.bench=all.slice(p.level);
-  while(p.bench.length>BENCH_MAX){ sell(p,p.bench[p.bench.length-1]); }
-}
-const clone = us => us.map(u=>({uid:u.uid,defId:u.defId,lv:u.lv}));
-
-function startBattle(){
-  const me=state.players[0];
-  if(!me.board.length){ // 출전 공이 없으면 대기석에서 자동 출전
-    me.bench.sort((a,b)=>power(b)-power(a));
-    while(me.board.length<me.level&&me.bench.length) me.board.push(me.bench.shift());
-  }
-  for(const p of state.players) if(p.alive&&!p.isMe) botPrep(p);
-  const alive=state.players.filter(p=>p.alive).sort(()=>Math.random()-0.5);
-  state.matches=[];
-  for(let i=0;i+1<alive.length;i+=2) state.matches.push({a:alive[i],b:alive[i+1],ghost:false});
-  if(alive.length%2===1){
-    const odd=alive[alive.length-1]; const others=alive.filter(p=>p!==odd);
-    const g=others[Math.floor(Math.random()*others.length)];
-    state.matches.push({a:odd,b:g,ghost:true});
-  }
-  for(const m of state.matches){
-    // 내 경기는 항상 A(파랑) 쪽에 배치
-    if(m.b.isMe&&!m.ghost){const t=m.a; m.a=m.b; m.b=t;}
-    const nb=m.b.name+(m.ghost?'(복제)':'');
-    m.battle=new Battle(clone(m.a.board),clone(m.b.board),[m.a.name,nb]);
-    if(m.a.isMe) state.myBattle=m.battle; else m.battle.runHeadless();
-  }
-  state.phase='battle'; state.speed=1; updateUI();
-}
-function roundDamage(B,team){ return 2+Math.floor(state.round/3)+B.survivors(team).reduce((s,b)=>s+b.def.star+(b.unit.lv-1),0); }
-function finishRound(){
-  const me=state.players[0];
-  for(const m of state.matches){
-    const B=m.battle; const A=m.a, Bp=m.b;
-    const apply=(winner,loser,wTeam)=>{
-      const dmg=roundDamage(B,wTeam);
-      if(!(m.ghost&&loser===Bp)){ loser.life-=dmg; loser.streak=Math.min(0,loser.streak)-1; loser.last='패 -'+dmg; }
-      if(!(m.ghost&&winner===Bp)){ winner.streak=Math.max(0,winner.streak)+1; winner.last='승'; winner.gold+=1; }
-      return dmg;
-    };
-    if(B.winner===0) m.dmg=apply(A,Bp,0); else if(B.winner===1) m.dmg=apply(Bp,A,1);
-    else { for(const p of m.ghost?[A]:[A,Bp]){p.life-=3; p.streak=0; p.last='무 -3';} }
-    if(A.isMe){
-      if(B.winner===0) log(`R${state.round} 🟦 ${Bp.name}${m.ghost?'(복제)':''} 상대로 승리 (${m.dmg} 피해를 줌)`);
-      else if(B.winner===1) log(`R${state.round} 🟥 ${Bp.name}${m.ghost?'(복제)':''}에게 패배 (라이프 -${m.dmg})`);
-      else log(`R${state.round} 무승부 (라이프 -3)`);
-    }
-  }
-  // 탈락 처리
-  for(const p of state.players) if(p.alive&&p.life<=0){
-    p.alive=false; p.life=0;
-    for(const u of allUnits(p)) state.pool[u.defId]+=Math.pow(3,u.lv-1);
-    p.board=[]; p.bench=[];
-    log(`💀 ${p.name} 탈락`);
-  }
-  if(!me.alive){
-    const rank=state.players.filter(p=>p.alive).length+1;
-    state.phase='over'; state.resultText='게임 오버 · '+rank+'위'; state.resultSub='라운드 '+state.round+'에서 탈락했습니다';
-    updateUI(); return;
-  }
-  if(state.players.filter(p=>p.alive).length===1){
-    state.phase='over'; state.resultText='🏆 최종 1위!'; state.resultSub='라운드 '+state.round+'까지 살아남았습니다'; updateUI(); return;
-  }
-  // 골드 지급: 기본 5 + 이자(10골드당 1, 최대 5) + 연승/연패 보너스
-  for(const p of state.players) if(p.alive){
-    const interest=Math.min(5,Math.floor(p.gold/10)); const st=Math.abs(p.streak);
-    const streakBonus=st>=5?3:st>=4?2:st>=2?1:0;
-    p.gold+=5+interest+streakBonus; addXp(p,2);
-  }
-  state.round++; state.phase='prep'; state.myBattle=null;
-  rollShop(me); updateUI();
-}
+// ================= 상태 =================
+const NAMES=['나','봇 하늘','봇 노을','봇 바다','봇 숲','봇 달','봇 별','봇 모래'];
+const PCOL=['#4ea1ff','#ff8787','#ffd43b','#63e6be','#b197fc','#ffa94d','#f783ac','#a9e34b'];
+let G=null, uidU=1;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function newPlayer(i){ return {i,name:NAMES[i],color:PCOL[i],isMe:i===0,life:100,gold:START_GOLD,level:1,xp:0,board:[],bench:Array(BENCH).fill(null),
+  shop:[],locked:false,streak:0,alive:true,place:0,freeRolls:0,intBonusUntil:0,lastWin:false,healTotal:0,
+  style:pick(['econ','econ','reroll','tempo']),jobs:shuffle(Object.keys(JOBS)).slice(0,2)}; }
+// 농부 3/5: 게임 누적 회복량 1000/2000 이상이면 출전 +1/+2 (중복 X, 7을 넘어도 됨)
+const FARM_GOAL=[10000,20000];   // 농부 2/6: 누적 회복 목표 (2026-12-02 작성자, 출전 +1씩 쌓임). 이전 2/4/6 = 3500/7000/12000
+const farmTier=p=>{ const j=calcSyn(p.board.map(u=>BY[u.id])).jobs.farmer; return j===undefined?-1:j; };
+function farmBonus(p){ const k=farmTier(p); if(k<0) return 0; let b=0; for(let i=0;i<=k;i++) if(p.healTotal>=FARM_GOAL[i]) b++; return b; }
+const capOf=p=>CAP_BY_LV[p.level]+farmBonus(p);
+const unitsOf=p=>[...p.board,...p.bench.filter(Boolean)];
+const strength=u=>({1:1,2:1.1,3:1.3,4:1.8,5:2.6}[BY[u.id].grade]||1)*({1:1,2:1.8,3:3.24}[u.lv]);   // 봇의 볼 강함: 등급은 실전형 측정값, 성급은 실제 능력치 배율 (2026-11-30)
+const me=()=>G.players[0];
+const alivePlayers=()=>G.players.filter(p=>p.alive);
+const roundKind=r=>PVE_ROUNDS.includes(r)?'pve':'pvp';
 
 function newGame(){
-  state.round=1; state.log=[]; state.pool={}; unitUid=0;
-  for(const d of DEFS) state.pool[d.id]=POOL_BY_STAR[d.star];
-  state.players=Array.from({length:8},(_,i)=>newPlayer(i));
-  rollShop(state.players[0]);
-  state.phase='prep'; state.myBattle=null;
-  log('게임 시작! 상점에서 공을 구매하세요.');
-  updateUI();
+  hideStart(); uidU=1;
+  G={round:0,phase:'prep',timer:PREP_TIME,players:[],pool:{},opp:null,log:[],speed:1,modal:false,results:null,elimOrder:[],drag:null};
+  for(const d of BALLS) G.pool[d.id]=POOL_SIZE[d.grade];
+  for(let i=0;i<8;i++) G.players.push(newPlayer(i));
+  for(const p of G.players){ const id=pick(BALLS.filter(d=>d.grade===1)).id; G.pool[id]--; const u={uid:uidU++,id,lv:1}; u.pos=autoPos(p,BY[id]); p.board.push(u); }
+  assignBotComps(); hideModal(); startRound();
 }
 
-// ===================== UI =====================
-const $=id=>document.getElementById(id);
-function cardHTML(id,u,act,idx,extra){
-  if(!id) return `<div class="card empty"></div>`;
-  const d=DEF[id];
-  const tip=`${d.name} (${d.star}성)\n${TYPE_NAME(d.elem)} / ${TYPE_NAME(d.role)}\n${d.desc}`+(u?`\n판매가 ${sellValue(u)}G (우클릭)`:'');
-  return `<div class="card ${extra||''}" data-act="${act}" data-i="${idx}" title="${tip}"
-    style="border-color:${STAR_COLOR[d.star]};background:linear-gradient(160deg,${ELEM[d.elem].c}33,#262a35 70%)">
-    <div class="nm">${d.name}</div>
-    <div class="ty">${ELEM[d.elem].i}${ROLE[d.role].i}</div>
-    <div class="st">${'★'.repeat(d.star)}</div>
-    ${u&&u.lv>1?`<div class="lv">Lv.${u.lv}</div>`:''}
-    ${act==='buy'?`<div class="price">${d.star}G</div>`:''}
-  </div>`;
-}
-function updateUI(){
-  const me=state.players[0], prep=state.phase==='prep';
-  $('hud').innerHTML=`<h1>⚪ 볼 배틀 오토</h1>
-    <span class="stat">라운드 <b>${state.round}</b></span>
-    <span class="stat">❤ 라이프 <b>${me.life}</b></span>
-    <span class="stat">💰 골드 <b>${me.gold}</b></span>
-    <span class="stat">레벨 <b>${me.level}</b> ${me.level<MAX_LEVEL?`(${me.xp}/${XP_NEED[me.level]})`:'(MAX)'}</span>
-    <span class="stat">연속 <b>${me.streak>0?me.streak+'연승':me.streak<0?(-me.streak)+'연패':'-'}</b></span>`;
-  let c='';
-  if(prep) c=`<button data-act="reroll" ${me.gold<2?'disabled':''}>🔄 리롤 (2G)</button>
-    <button data-act="xp" ${me.gold<4||me.level>=MAX_LEVEL?'disabled':''}>⬆ 경험치 +4 (4G)</button>
-    <button class="primary" data-act="fight" ${allUnits(me).length?'':'disabled'}>⚔ 전투 시작</button>`;
-  else if(state.phase==='battle') c=[1,2,4].map(s=>`<button data-act="speed" data-i="${s}" class="${state.speed===s?'on':''}">${s}x</button>`).join('')+`<button data-act="skip">⏭ 결과 바로 보기</button>`;
-  else if(state.phase==='result') c=`<button class="primary" data-act="next">다음 라운드 ▶</button>`;
-  else if(state.phase==='over') c=`<button class="primary" data-act="restart">🔁 새 게임</button>`;
-  $('controls').innerHTML=c;
-  $('boardTitle').textContent=`경기장 출전 (${me.board.length}/${me.level})`;
-  let bh=''; for(let i=0;i<me.level;i++){const u=me.board[i]; bh+=u?cardHTML(u.defId,u,'toBench',i,prep?'':'dim'):cardHTML(null);} $('board').innerHTML=bh;
-  let nh=''; for(let i=0;i<BENCH_MAX;i++){const u=me.bench[i]; nh+=u?cardHTML(u.defId,u,'toBoard',i,prep?'':'dim'):cardHTML(null);} $('bench').innerHTML=nh;
-  $('shop').innerHTML=prep?me.shop.map((id,i)=>cardHTML(id,null,'buy',i,canBuy(me,id)?'':'dim')).join(''):'<div class="help">정비 시간에만 이용할 수 있습니다</div>';
-  $('players').innerHTML=[...state.players].sort((a,b)=>b.life-a.life).map(p=>`<div class="pl ${p.isMe?'me':''} ${p.alive?'':'dead'}">
-    <span class="name">${p.name}</span><span class="bar"><i style="width:${p.life/START_LIFE*100}%;background:${p.life>50?'#4caf50':p.life>25?'#ffb300':'#ff5470'}"></i></span>
-    <span style="width:26px;text-align:right">${p.life}</span><span class="res">${p.alive?p.last:'탈락'}</span></div>`).join('');
-  const syn=calcSyn(me.board);
-  $('syn').innerHTML=[...Object.keys(ELEM),...Object.keys(ROLE)].filter(k=>syn[k+'_n']>0).sort((a,b)=>syn[b+'_n']-syn[a+'_n']).map(k=>{
-    const lv=syn[k]; return `<div class="syn a${lv}" title="2: ${SYN_DESC[k][0]}\n4: ${SYN_DESC[k][1]}">${TYPE_NAME(k)} ${syn[k+'_n']}/${syn[k+'_n']>=2?4:2} ${lv?'· '+SYN_DESC[k][lv-1]:''}</div>`;
-  }).join('')||'<div class="syn">출전한 공이 없습니다</div>';
-  $('log').innerHTML=state.log.map(s=>`<div>${s}</div>`).join('');
-}
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]'); if(!el) return;
-  const act=el.dataset.act, i=+el.dataset.i, me=state.players[0];
-  if(act==='speed'){state.speed=i; updateUI(); return;}
-  if(act==='skip'){state.myBattle.runHeadless(); return;}
-  if(act==='next'){finishRound(); return;}
-  if(act==='restart'){newGame(); return;}
-  if(state.phase!=='prep') return;
-  if(act==='buy') buy(me,i);
-  else if(act==='reroll') reroll(me);
-  else if(act==='xp') buyXp(me);
-  else if(act==='fight'){startBattle(); return;}
-  else if(act==='toBoard'){ if(me.board.length<me.level) me.board.push(me.bench.splice(i,1)[0]); }
-  else if(act==='toBench'){ if(me.bench.length<BENCH_MAX) me.bench.push(me.board.splice(i,1)[0]); }
-  updateUI();
-});
-document.addEventListener('contextmenu',e=>{
-  const el=e.target.closest('[data-act="toBoard"],[data-act="toBench"]'); if(!el) return;
-  e.preventDefault(); if(state.phase!=='prep') return;
-  const me=state.players[0], i=+el.dataset.i;
-  const u=el.dataset.act==='toBoard'?me.bench[i]:me.board[i]; if(u){ sell(me,u); log(`💰 ${DEF[u.defId].name} 판매 (+${sellValue(u)}G)`); updateUI(); }
-});
+// ================= 레벨·XP =================
+function addXp(p,n){ if(p.level>=MAX_LV) return; p.xp+=n;
+  while(p.level<MAX_LV&&p.xp>=XP_NEED[p.level]){ p.xp-=XP_NEED[p.level]; p.level++; if(p.isMe){ toast(`⬆ 플레이어 Lv.${p.level}! 출전 ${capOf(p)}칸`); sfx('levelUp'); } }
+  if(p.level>=MAX_LV) p.xp=0; }
+function buyXp(p){ if(p.level>=MAX_LV||p.gold<XP_COST) return false; p.gold-=XP_COST; addXp(p,XP_BUY); return true; }
 
-// 메인 루프
-function frame(){
-  const B=state.myBattle;
-  if(state.phase==='battle'&&B){
-    for(let s=0;s<state.speed;s++) B.update(1/60);
-    if(B.over){
-      state.phase='result';
-      const m=state.matches.find(m=>m.battle===B);
-      const dmg=B.winner!==null?roundDamage(B,B.winner):3;
-      state.resultText=B.winner===0?'승리!':B.winner===1?'패배':'무승부';
-      state.resultSub=(B.winner===0?`상대에게 ${dmg} 피해`:B.winner===1?`라이프 -${dmg}`:'양쪽 라이프 -3')+' · '+B.reason;
-      updateUI();
-    }
+// ================= 배치 =================
+function autoPos(p,d,avoid){ const melee=d&&(d.type==='근접'||d.type==='회전'); const taken=(avoid||p.board).map(u=>u.pos).filter(Boolean);
+  for(let k=0;k<40;k++){ const x=60+Math.random()*480, y=melee?360+Math.random()*80:470+Math.random()*80;
+    if(taken.every(q=>Math.hypot(q.x-x,q.y-y)>58)) return {x,y}; }
+  return {x:60+Math.random()*480,y:340+Math.random()*220}; }
+function clampMy(pos){ return {x:Math.max(30,Math.min(W-30,pos.x)),y:Math.max(MY_TOP+20,Math.min(H-30,pos.y))}; }
+const mirror=pos=>({x:pos.x,y:H-pos.y});
+
+// ================= 상점 =================
+function rollGrade(lv,p){ const o=ODDS[p&&p.lucky?Math.min(MAX_LV,lv+1):lv]; let x=Math.random()*100; for(let g=0;g<5;g++){ x-=o[g]; if(x<0) return g+1; } return 1; }
+function rollOne(lv,p){ for(let k=0;k<6;k++){ const g=rollGrade(lv,p); const ds=BALLS.filter(d=>d.grade===g&&G.pool[d.id]>0); if(!ds.length) continue;
+    const tot=ds.reduce((s,d)=>s+G.pool[d.id],0); let x=Math.random()*tot; for(const d of ds){ x-=G.pool[d.id]; if(x<0) return d.id; } } return null; }
+function refreshShop(p){ p.shop=Array.from({length:SHOP_N},()=>rollOne(p.level,p)); }
+const benchFree=p=>p.bench.findIndex(u=>!u);
+function canBuy(p,id){ if(!id||G.pool[id]<=0||p.gold<priceOf(id,p)) return false;
+  if(p.board.length<capOf(p)||benchFree(p)>=0) return true;
+  return unitsOf(p).filter(u=>u.id===id&&u.lv===1).length>=2; }
+function locate(p,uid){ let i=p.board.findIndex(u=>u.uid===uid); if(i>=0) return ['board',i]; i=p.bench.findIndex(u=>u&&u.uid===uid); return i>=0?['bench',i]:null; }
+function takeOut(p,uid){ const l=locate(p,uid); if(!l) return null; let u; if(l[0]==='board'){ u=p.board[l[1]]; p.board.splice(l[1],1); } else { u=p.bench[l[1]]; p.bench[l[1]]=null; } return u; }
+// Ⅴ레벨은 한 번에 1개만 출전 (작성자 결정 2026-11-30)
+const MAX_V=1;
+const vOn=(p,except)=>p.board.filter(u=>u!==except&&BY[u.id].grade===5).length;
+const canField=(p,u,except)=>BY[u.id].grade!==5||vOn(p,except)<MAX_V;
+function addUnit(p,id,lv){ const u={uid:uidU++,id,lv:lv||1};
+  if(p.board.length<capOf(p)&&canField(p,u)){ u.pos=autoPos(p,BY[id]); p.board.push(u); }
+  else { const i=benchFree(p); if(i>=0) p.bench[i]=u; else p.bench.push(u); }   // 자리가 없으면 잠깐 넣고 바로 합성
+  mergeAll(p); return true; }
+function mergeAll(p){
+  let changed=true;
+  while(changed){ changed=false;
+    for(const lv of [1,2]){ const gr={}; for(const u of unitsOf(p)) if(u.lv===lv) (gr[u.id]=gr[u.id]||[]).push(u);
+      for(const id in gr){ const g=gr[id]; if(g.length<3) continue;
+        g.sort((a,b)=>(locate(p,a.uid)[0]==='board'?0:1)-(locate(p,b.uid)[0]==='board'?0:1));
+        const keep=g[0]; for(const x of g.slice(1,3)) takeOut(p,x.uid);
+        keep.lv=lv+1; changed=true; const ag=g.slice(0,3).flatMap(x=>x.aug||[]); if(ag.length) keep.aug=ag;   // 증강은 합성해도 유지
+        if(p.isMe){ toast(`✨ ${BY[id].name} ${starTxt(keep.lv)} ${keep.lv}성급!`); sfx('mergeGather'); setTimeout(()=>sfx('mergeBurst'),350); const ku=keep.uid; setTimeout(()=>FX.merge(ku),0); }
+        if(keep.lv===3) addLog(`${p.name}: ${BY[id].name} 3성급 완성!`); } } }
+  const extra=p.bench.slice(BENCH).filter(Boolean); p.bench=p.bench.slice(0,BENCH); while(p.bench.length<BENCH) p.bench.push(null);
+  for(const u of extra){ const i=benchFree(p); if(i>=0) p.bench[i]=u; else if(p.board.length<capOf(p)&&canField(p,u)){ u.pos=autoPos(p,BY[u.id]); p.board.push(u); } }
+}
+function buy(p,k){ const id=p.shop[k]; if(!canBuy(p,id)) return false; p.gold-=priceOf(id,p); if(p.coupon){ p.coupon=false; if(p.isMe) toast('🎟 쿠폰 사용! 공짜로 샀어요'); } G.pool[id]--; p.shop[k]=null; addUnit(p,id,1); return true; }
+function sellUnit(p,uid){ const u=takeOut(p,uid); if(!u) return; const v=sellValue(u,p); p.gold+=v; G.pool[u.id]+=copiesOf(u.lv);
+  if(p.isMe){ toast(`${BY[u.id].name} 판매 +${v}골드`); sfx('sell'); } }
+function reroll(p){ if(p.freeRolls>0) p.freeRolls--; else { if(p.gold<REROLL) return false; p.gold-=REROLL; } refreshShop(p); return true; }
+
+// ================= 봇 =================
+// 봇 (난이도: 항상 어려움, 작성자 결정 2026-11-30)
+// 라운드별 목표 레벨 (제때 레벨업)
+const BOT_LV_PLAN=r=>r<=3?3:r<=5?4:r<=8?5:r<=11?6:r<=14?7:r<=18?8:r<=22?9:10;
+function botPrep(p){
+  const r=G.round;
+  if(r>=3) p.jobs=botPlan(p);   // 직업 계획 (유동적으로 전환)
+  if(r>=6) p.style=botConcept(p);   // 조합 컨셉
+  // 사람 같은 경제: 평소엔 이자(50골드)를 지키고, 정해진 시점에 한 번에 리롤(롤다운) — 템포형 Lv.8·9, 리롤형 Lv.6~7. 연패·라이프 위급하면 씀
+  const lowLife=p.life<=40, losing=p.streak<=-3&&p.life<60;
+  let rolldown=false; if(p.level>(p.rollLv||0)&&((p.style!=='reroll'&&p.level>=8&&r>=15)||(p.style==='reroll'&&p.level>=6&&r>=9))){ rolldown=true; p.rollLv=p.level; }
+  const res = lowLife?0 : (rolldown||losing)?10 : r>=6?50 : r>=3?20 : 0;
+  // 레벨업: 라운드별 목표 레벨까지는 돈을 써서라도 맞춤 (리롤형은 Lv.6~8에서 멈춤), 이자형은 목표보다 1 낮게 유지하다 50골드 넘으면 올림
+  const lvCap=p.style==='reroll'?(r>=15?8:r>=9?7:6):MAX_LV, target=Math.max(Math.min(lvCap,BOT_LV_PLAN(r)-(p.style==='econ'&&r<15?1:0)),(p.target&&p.target.job==='chef'&&p.jobs.includes('chef')&&r>=10)?7:0);   // 요리사: 퓨전Ⅳ를 위해 10라운드부터 Lv.7
+  while(p.level<MAX_LV&&p.gold>=XP_COST&&((p.level<target&&p.gold-XP_COST>=Math.min(res,10))||(p.style==='econ'&&p.level<lvCap&&p.gold-XP_COST>=54)||(p.life<=40&&p.level<Math.min(lvCap,8)))) buyXp(p);
+  const keep=p.level>=7?5:0;   // Lv.7부터는 Ⅳ·Ⅴ를 살 돈을 남겨 둠
+  const own=()=>unitsOf(p);
+  const boardWeakest=()=>p.board.length?Math.min(...p.board.map(strength)):0;
+  // 1) 보드를 강하게 만드는 볼 (빈 자리, 또는 가장 약한 출전 볼보다 셈. Ⅳ·Ⅴ 포함) → 2) 합성 재료 → 3) 시너지에 맞는 예비 볼
+  const upgrade=id=>{ const d=BY[id], v=strength({id,lv:1}); if(p.target&&(p.target.core.includes(id)||(p.target.job==='chef'&&d.job==='chef'))&&p.jobs.includes(d.job)&&!own().some(u=>u.id===id)) return true;   // 목표 조합의 새 핵심 볼은 먼저 삼 (요리사는 요리사 볼 전부)
+    if(p.brain===2&&d.job===p.jobs[0]&&!own().some(u=>u.id===id)&&d.grade<=Math.max(3,p.level-3)) return true;   // 두뇌 2: 주 직업의 새 볼은 삼 (Ⅳ·Ⅴ는 Lv.7·8부터)
+    return own().length<capOf(p)||v>boardWeakest()*1.05||(d.grade>=4&&p.level>=7&&(synFit(p,d)>=2+d.grade*0.6||own().some(u=>u.id===id&&u.lv<3))); };   // Ⅳ·Ⅴ는 보드를 강하게 하거나, 시너지에 맞거나, 합성 재료일 때만
+  const merge=id=>own().some(u=>u.id===id&&u.lv<3);
+  const spare=id=>{ const d=BY[id], o=own(); if(o.length>=capOf(p)+BENCH-1) return false; const avgG=o.length?o.reduce((a,u)=>a+BY[u.id].grade,0)/o.length:1; return p.brain===2?(synFit2(p,d)>=3.5||d.grade>=avgG+1.5):(synFit(p,d)>=2||d.grade>=avgG+1.5); };
+  const room=()=>own().length<capOf(p)+BENCH;
+  // 자리 만들기: 출전 중이 아니고 같은 볼 짝도 없는 가장 약한 대기 볼 하나를 팜 (Ⅳ·Ⅴ를 살 때만)
+  const makeRoom=()=>{ const bench=p.bench.filter(Boolean).filter(u=>own().filter(x=>x.id===u.id&&x.lv===u.lv).length<2&&!(p.target&&p.target.core.includes(u.id)&&p.jobs.includes(BY[u.id].job))&&!(p.brain===2&&BY[u.id].job===p.jobs[0])).sort((a,b)=>strength(a)-strength(b)); if(bench.length) sellUnit(p,bench[0].uid); };
+  // 대기석 정리: 대기석이 6칸 넘게 차면, 계획에 없는 직업이고 짝도 없는 ★1 Ⅰ~Ⅲ 볼부터 팜
+  if(p.bench.filter(Boolean).length>=6) for(const u of p.bench.filter(Boolean).sort((a,b)=>strength(a)-strength(b))){ if(p.bench.filter(Boolean).length<6) break; const d=BY[u.id];
+    if(u.lv===1&&d.grade<=3&&!p.jobs.includes(d.job)&&own().filter(x=>x.id===u.id).length<2&&!(p.brain===2&&synFit2(p,d)>=4)) sellUnit(p,u.uid); }
+  const shopPass=()=>{
+    for(let k=0;k<SHOP_N;k++){ const id=p.shop[k]; if(!id||!upgrade(id)||G.pool[id]<=0||p.gold<priceOf(id,p)||p.gold-priceOf(id,p)<Math.min(res,BY[id].grade>=4?0:res)) continue; if(!room()&&BY[id].grade>=4) makeRoom(); if(room()&&canBuy(p,id)) buy(p,k); }
+    for(let k=0;k<SHOP_N;k++){ const id=p.shop[k]; if(id&&room()&&merge(id)&&canBuy(p,id)&&(p.gold-priceOf(id,p)>=keep||BY[id].grade>=3)) buy(p,k); }
+    for(let k=0;k<SHOP_N;k++){ const id=p.shop[k]; if(id&&room()&&spare(id)&&canBuy(p,id)&&p.gold-priceOf(id,p)>=Math.max(res,keep)) buy(p,k); } };
+  let rolls=0; const maxRolls=(rolldown||lowLife)?12:losing?5:2;   // 롤다운 때만 많이 리롤
+  while(true){
+    shopPass();
+    const pairs=own().some(u=>u.lv<3&&own().filter(x=>x.id===u.id&&x.lv===u.lv).length>=2);
+    if(rolls<maxRolls&&(p.freeRolls>0||p.gold-REROLL>=Math.max(res,keep))&&(pairs||own().length<capOf(p)||(p.brain===2&&mainShort(p)))){ reroll(p); rolls++; } else break;
   }
-  render(); requestAnimationFrame(frame);
+  arrangeBot(p);
 }
-newGame(); frame();
+// 봇 두뇌: 시너지까지 계산한 팀 점수로 볼을 고르고 배치 (작성자 피드백 9)
+function teamScore(units){ if(!units.length) return 0; const S=calcSyn(units.map(u=>BY[u.id])); let b=0;
+  for(const j in S.jobs) if(!JOBSYN[j].noBattle) b+=0.12*(S.jobs[j]+1); else b+=0.05*(S.jobs[j]+1);
+  for(const tr in S.traits) b+=0.1*(S.traits[tr]+1);   // 2026-12-01: 속성 가중치 0.07→0.1
+  return units.reduce((a,u)=>a+strength(u),0)*(1+b); }
+function synFit(p,d){ const ids=new Set(unitsOf(p).map(u=>u.id)); const defs=[...ids].map(i=>BY[i]); let s=0;
+  if(p.target&&p.target.core.includes(d.id)) s+=2.5;   // 목표 조합의 핵심 볼
+  if(p.jobs.includes(d.job)) s+=2; const jn=defs.filter(x=>x.job===d.job).length; s+=Math.min(2,jn*0.5);
+  for(const tr of d.traits){ const n=defs.filter(x=>x.traits.includes(tr)).length; if(TRAITS[tr].t.includes(n+1)) s+=1.5; else if(n) s+=0.5; }
+  return s+d.grade*0.6; }   // 높은 등급 볼 선호 (작성자 요청)
+// ================= 봇 두뇌 2 (2026-12-02 작성자 요청: 봇이 직업·속성 시너지를 맞추게) =================
+// 1) 시너지 단계별 가치: 그 시너지를 받는 볼들의 강함에 곱하는 보너스 (실제 효과 크기에 맞춤). team = 모든 아군이 받음, add = 고정 가치
+const SYN_VAL={
+ knight:{v:[0.45,0.75,1.0]}, assassin:{v:[0.25,0.6]}, engineer:{v:[0.5,0.9]}, farmer:{v:[0.3,0.8]}, chef:{v:[0],add:[3.5]},
+ psychic:{v:[0.2,0.4],team:true}, sports:{v:[0.3,0.5]}, musician:{v:[0.45,0.7]},
+ '노력':{v:[0.12,0.25,0.35,0.8]}, '용맹':{v:[0.08,0.2]}, '바늘':{v:[0.2,0.3,0.4]}, '흡수':{v:[0.2]}, '인내':{v:[0.25],team:true}, '풀':{v:[0.05,0.15,0.25]},
+ '저격':{v:[0.15,0.22,0.3,0.6]}, '즉발':{v:[0.15]}, '돌진':{v:[0.1,0.45]}, '공포':{v:[0.12,0.12],teamAt:1}, '화염':{v:[0.05,0.1,0.25]}, '무자비':{v:[0.08,0.15]},
+ '기계':{v:[0.15,0.35]}, '강철':{v:[0.15,0.3]}, '가혹':{v:[0,0.05,0.3]}};
+function teamScore2(units){ if(!units.length) return 0; const S=calcSyn([...new Set(units.map(u=>u.id))].map(i=>BY[i]));
+  const seen=new Set(); let base=0; const st=units.map(u=>{ const s=strength(u)*(seen.has(u.id)?0.6:1); seen.add(u.id); base+=s; return s; });   // 같은 볼 중복은 시너지에 안 세서 조금 낮게
+  let bonus=0;
+  const apply=(key,k,pred)=>{ const sv=SYN_VAL[key]; if(!sv) return; const v=sv.v[Math.min(k,sv.v.length-1)]||0, team=sv.team||(sv.teamAt!==undefined&&k>=sv.teamAt);
+    units.forEach((u,i)=>{ if(team||pred(BY[u.id])) bonus+=st[i]*v; }); if(sv.add) bonus+=sv.add[k]||0; };
+  for(const j in S.jobs) apply(j,S.jobs[j],d=>d.job===j);
+  for(const tr in S.traits) apply(tr,S.traits[tr],d=>d.traits.includes(tr));
+  return base+bonus; }
+function farmVal(p,units){ const S=calcSyn(units.map(u=>BY[u.id])); if(S.jobs.farmer===undefined) return 0; const goal=FARM_GOAL[S.jobs.farmer]; return (S.jobs.farmer+1)*1.6*Math.min(1,0.35+p.healTotal/goal); }   // 농부: 출전 +1의 가치
+// 다음 시너지 단계까지 얼마나 가까운지 (이 볼을 더하면 단계가 열리면 3, 1개 모자라면 1.5, 2개 모자라면 0.6)
+const nearTier=(n,ts)=>{ const nx=ts.find(x=>x>n); if(nx===undefined) return 0; const gap=nx-(n+1); return gap===0?3:gap===1?1.5:gap===2?0.6:0; };
+// 3) 주 직업 하나에 집중: p.jobs[0] = 주 직업, p.jobs[1] = 남는 자리용
+function synFit2(p,d){ const ids=new Set(unitsOf(p).map(u=>u.id)); if(ids.has(d.id)) return 1+d.grade*0.3;   // 이미 있는 볼 = 합성 재료
+  const defs=[...ids].map(i=>BY[i]), main=p.jobs&&p.jobs[0]; let s=0;
+  if(p.target&&p.target.core.includes(d.id)) s+=1.5;
+  const jn=defs.filter(x=>x.job===d.job).length;
+  if(d.job===main) s+=2.5+nearTier(jn,JOBSYN[d.job].t); else if(p.jobs&&p.jobs.includes(d.job)) s+=0.8+0.5*nearTier(jn,JOBSYN[d.job].t);
+  for(const tr of d.traits){ const n=defs.filter(x=>x.traits.includes(tr)).length; if(n) s+=0.3+0.4*nearTier(n,TRAITS[tr].t); }
+  return s+d.grade*0.5; }
+const mainShort=p=>{ const main=p.jobs&&p.jobs[0]; if(!main) return false; const n=new Set(unitsOf(p).filter(u=>BY[u.id].job===main).map(u=>u.id)).size, nx=JOBSYN[main].t.find(x=>x>n);
+  return nx!==undefined&&nx<=capOf(p)&&BALLS.some(d=>d.job===main&&G.pool[d.id]>0&&!unitsOf(p).some(u=>u.id===d.id)); };   // 주 직업 다음 단계가 출전 수 안에 있고 아직 없는 볼이 남아 있음
+// 2) 보드를 통째로 비교: 직업·속성마다 "그 그룹을 단계 수만큼 먼저 넣고 나머지를 채운" 후보 보드를 만들어 점수가 가장 높은 것을 고르고, 맞바꾸기로 다듬음
+function bestBoard2(p){ const all=unitsOf(p), cap=capOf(p); if(!all.length) return [];
+  const val=b=>teamScore2(b)+farmVal(p,b);
+  const okAdd=(b,u)=>!(BY[u.id].grade===5&&b.filter(x=>BY[x.id].grade===5).length>=MAX_V);
+  const sorted=all.slice().sort((a,b)=>strength(b)-strength(a));
+  const fill=seed=>{ const b=seed.slice(); let rest=all.filter(u=>!b.includes(u)); while(b.length<cap&&rest.length){ let best=null,bv=-Infinity; for(const u of rest){ if(!okAdd(b,u)) continue; const v=val([...b,u]); if(v>bv){bv=v;best=u;} } if(!best) break; b.push(best); rest=rest.filter(x=>x!==best); } return b; };
+  const groupSeed=(pred,limit,base)=>{ const b=(base||[]).slice(), ids=new Set(b.map(u=>u.id)); let n=0; for(const u of sorted){ if(n>=limit||b.length>=cap) break; if(!pred(BY[u.id])||ids.has(u.id)||!okAdd(b,u)) continue; b.push(u); ids.add(u.id); n++; } return b; };
+  const groups=[]; for(const j in JOBSYN) groups.push([d=>d.job===j,JOBSYN[j].t,'j:'+j]); for(const tr in TRAITS) if(TRAITS[tr].t[0]>1) groups.push([d=>d.traits.includes(tr),TRAITS[tr].t,'t:'+tr]);
+  const cands=[fill([])], seeds=[];
+  for(const [pred,ts,key] of groups){ const have=new Set(all.filter(u=>pred(BY[u.id])).map(u=>u.id)).size; for(const t of ts) if(t<=have&&t<=cap){ const s=groupSeed(pred,t); seeds.push([key,s]); cands.push(fill(s)); } }
+  const main=p.jobs&&p.jobs[0]; if(main){ const mp=d=>d.job===main, mh=new Set(all.filter(u=>mp(BY[u.id])).map(u=>u.id)).size, mt=JOBSYN[main].t.filter(t=>t<=mh&&t<=cap).pop();
+    if(mt){ const ms=groupSeed(mp,mt); for(const [pred,ts,key] of groups){ if(key==='j:'+main) continue; const have=new Set(all.filter(u=>pred(BY[u.id])&&!ms.includes(u)).map(u=>u.id)).size; for(const t of ts){ if(t>have||ms.length+t>cap) continue; cands.push(fill(groupSeed(pred,t,ms))); } } } }   // 주 직업 + 다른 그룹 하나
+  let best=cands[0], bv=val(best); for(const c of cands){ const v=val(c); if(v>bv){ bv=v; best=c; } }
+  for(let it=0;it<3;it++){ let improved=false;   // 맞바꾸기: 출전 볼 하나를 대기 볼 하나와 바꿔서 나아지면 바꿈
+    for(let i=0;i<best.length;i++) for(const u of all){ if(best.includes(u)) continue; const b=best.slice(); b[i]=u; if(BY[u.id].grade===5&&b.filter(x=>BY[x.id].grade===5).length>MAX_V) continue; const v=val(b); if(v>bv+1e-9){ bv=v; best=b; improved=true; } }
+    if(!improved) break; }
+  return best; }
+// 측정상 강한 직업 시너지를 먼저 잡도록 가중치 (2026-11-30 켬/끔 측정: 요리사·기사단·뮤지션·스포츠단 순)
+const JOB_PREF={chef:1.5,knight:1.4,musician:1.3,sports:1.2,engineer:1.15,psychic:1,assassin:1,farmer:1};
+function botConcept(p){ const own=unitsOf(p); const ids=[...new Set(own.map(u=>u.id))];
+  const lowPairs=ids.filter(id=>BY[id].grade<=2&&(own.filter(u=>u.id===id&&u.lv===1).length>=2||own.some(u=>u.id===id&&u.lv>=2))).length;
+  const lowStars=own.filter(u=>u.lv>=2&&BY[u.id].grade<=2).length, avgG=own.length?own.reduce((a,u)=>a+BY[u.id].grade,0)/own.length:1;
+  if(lowStars>=3&&lowPairs>=3&&avgG<2.0) return 'reroll';   // 낮은 등급 3성급을 노리는 조합
+  return p.style==='econ'&&G.round<10?'econ':'tempo'; }   // 높은 등급(Ⅳ·Ⅴ)을 노리는 조합
+// 봇 목표 조합 (작성자 결정 2026-11-30: 봇마다 서로 다른 목표를 줘서 한 직업으로 쏠리지 않게. 안 나오면 여전히 갈아탐)
+const BOT_COMPS=[   // 2026-12-01 대개편: 직업 + 속성을 같이 맞추는 목표 조합 (작성자: 속성 맞추는 플레이도 강력하게)
+ {name:'기사단 강철',job:'knight',core:['bigsword','spear','archer','paladin','lancer','axe','turretball']},
+ {name:'스포츠 돌진',job:'sports',core:['baseball','golf','bowling','basketball','soccer','spear','japanese']},
+ {name:'요리사 화염',job:'chef',core:['japanese','chinese','korean','fusion','flame','soccer','napalm']},
+ {name:'초능력자 즉발',job:'psychic',core:['ice','thunder','laser','copy','time','doom','mine']},
+ {name:'뮤지션 인내',job:'musician',core:['violin','horn','viola','cello','contrabass','paladin','ice']},
+ {name:'암살자 바늘',job:'assassin',core:['dagger','reaper','sniper','poison','shuriken','killer','judge']},
+ {name:'엔지니어 기계',job:'engineer',core:['turretball','mine','cyber','flame','napalm','copy','laser']},
+ {name:'농부 풀',job:'farmer',core:['apple','mango','watermelon','pumpkin','durian','scarecrow','golf']},
+ {name:'노력 탱커',job:'farmer',core:['baseball','horn','korean','basketball','durian','watermelon','mango','contrabass']},
+ {name:'저격 총공',job:'assassin',core:['apple','laser','golf','violin','archer','sniper','shuriken','cello']},
+ {name:'공포 흡수',job:'knight',core:['axe','thunder','reaper','soccer','fusion','dagger','japanese','pumpkin']},
+];
+const BOT_BRAIN=2;   // 봇 두뇌: 2 = 시너지 맞추는 새 두뇌 (2026-12-02), 1 = 이전. 실험: window.BRAIN_AB=true면 봇마다 섞음
+function assignBotComps(){ const cs=shuffle(BOT_COMPS), ab=shuffle(G.players.filter(q=>!q.isMe)); G.players.forEach((p,i)=>{ if(p.isMe) return; p.brain=window.BRAIN_AB?(ab.indexOf(p)%2?1:2):BOT_BRAIN; p.target=cs[i%cs.length]; p.jobs=[p.target.job,p.jobs.find(j=>j!==p.target.job)||'knight']; }); }
+// 봇 선물 볼: 2~3라운드마다 시너지를 맞추는 데 필요한 볼 1개 (상점 풀에 남은 수량 안에서, 지금 레벨에 나올 수 있는 등급만)
+// 목적 (작성자): ★★·★★★와 높은 단계 시너지를 더 자주 보게. 우선순위: 다음 시너지 단계를 여는 계획 직업/목표 볼 → 합성을 완성하는 볼
+function botGift(p){ const r=G.round; if(r<3||PVE_ROUNDS.includes(r)) return; if(p.nextGift===undefined) p.nextGift=3+Math.floor(Math.random()*2); if(r<p.nextGift) return;
+  p.nextGift=r+2+Math.floor(Math.random()*2);
+  const own=unitsOf(p), ids=new Set(own.map(u=>u.id)), maxG=ODDS[p.level].reduce((m,v,i)=>v>0?i+1:m,1);
+  const ok=d=>d.grade<=maxG&&G.pool[d.id]>0;
+  const S0=calcSyn([...ids].map(i=>BY[i]));
+  const gain=d=>{ const S=calcSyn([...ids,d.id].map(i=>BY[i])); let g=0; for(const j in S.jobs) g+=(S.jobs[j]-(S0.jobs[j]??-1))*(p.jobs.includes(j)?3:1); for(const k in S.traits) g+=S.traits[k]-(S0.traits[k]??-1); return g; };
+  // ★★★를 더 자주 (작성자 요청): 선물을 번갈아 — 한 번은 시너지용, 한 번은 ★★★에 가장 가까운 볼 (바로 다음 합성까지 최대 2개)
+  p.giftTurn=(p.giftTurn||0)+1;
+  const mergeGift=()=>{ const prog=id=>{ const c1=own.filter(u=>u.id===id&&u.lv===1).length, c2=own.filter(u=>u.id===id&&u.lv===2).length; return c2*3+c1; };
+    const cs=[...ids].filter(id=>ok(BY[id])&&!own.some(u=>u.id===id&&u.lv===3)&&prog(id)>=2).sort((a,b)=>prog(b)-prog(a)||(p.board.some(u=>u.id===b)-p.board.some(u=>u.id===a)));
+    if(!cs.length) return false; const id=cs[0], c1=own.filter(u=>u.id===id&&u.lv===1).length, need=Math.min(2,3-c1);   // 다음 합성까지 필요한 ★1 개수
+    let n=0; while(n<need&&G.pool[id]>0&&(hasRoom(p)||unitsOf(p).filter(u=>u.id===id&&u.lv===1).length>=2)){ G.pool[id]--; addUnit(p,id,1); n++; } if(n) p.gifts=(p.gifts||0)+n; return n>0; };   // 바로 합성되면 자리 없어도 줌
+  if(p.giftTurn%2===0&&mergeGift()) return;
+  let cands=BALLS.filter(d=>ok(d)&&!ids.has(d.id)&&(p.jobs.includes(d.job)||(p.target&&p.target.core.includes(d.id)))).map(d=>[d,gain(d)+(p.target&&p.target.core.includes(d.id)?1:0)+Math.random()*0.5]).filter(x=>x[1]>0.6);
+  let d=cands.length?cands.sort((a,b)=>b[1]-a[1])[0][0]:null;
+  if(!d||!hasRoom(p)){ mergeGift(); return; }   // 시너지용이 없거나 자리가 없으면 합성용
+  G.pool[d.id]--; addUnit(p,d.id,1); p.gifts=(p.gifts||0)+1; }
+// 사람처럼 직업 계획 세우기: 가진 볼 + 남은 볼(상점 풀) + 경쟁(다른 플레이어가 같은 직업을 모으는 정도)을 보고, 더 나은 길이 보이면 갈아탐 (작성자 요청: 유동성)
+function botPlan(p){ const own=unitsOf(p), ids=[...new Set(own.map(u=>u.id))], others=G.players.filter(q=>q!==p&&q.alive), sc={};
+  for(const j in JOBS){ const js=BALLS.filter(d=>d.job===j), mine=ids.filter(id=>BY[id].job===j);
+    let v=mine.reduce((a,id)=>a+Math.max(...own.filter(u=>u.id===id).map(strength)),0)+mine.length*0.8;
+    const poolLeft=js.reduce((a,d)=>a+G.pool[d.id],0), poolFull=js.reduce((a,d)=>a+POOL_SIZE[d.grade],0);
+    const contest=others.reduce((a,q)=>a+new Set(unitsOf(q).filter(u=>BY[u.id].job===j).map(u=>u.id)).size,0);
+    const need=Math.max(0,JOBSYN[j].t[0]-mine.length);
+    v+=2*(poolLeft/poolFull)-0.35*contest-need*0.3; if(p.target&&p.target.job===j) v+=(j==='chef'?6:2.5);   // 목표 조합 직업은 가산점 (요리사는 4개를 다 모아야 해서 끝까지 노림, 작성자 결정)
+    sc[j]=v*(JOB_PREF[j]||1); }
+  const ranked=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]); const plan=p.jobs.filter(j=>sc[j]!==undefined).slice(0,2);
+  while(plan.length<2) plan.push(ranked.find(j=>!plan.includes(j)));
+  for(const j of ranked.slice(0,2)) if(!plan.includes(j)){ const worst=sc[plan[0]]<sc[plan[1]]?0:1; if(sc[j]>sc[plan[worst]]*1.25+0.5){ plan[worst]=j; p.pivots=(p.pivots||0)+1; } }   // 25% 이상 나을 때만 전환 (왔다 갔다 방지)
+  if(p.brain===2&&sc[plan[1]]>sc[plan[0]]*1.15+0.3) plan.reverse();   // 두뇌 2: 점수가 확실히 높은 쪽이 주 직업 (앞자리)
+  return plan; }
+function botJobs(p){ const sc={}; for(const id of new Set(unitsOf(p).map(u=>u.id))){ const d=BY[id]; const u=unitsOf(p).find(x=>x.id===id); sc[d.job]=(sc[d.job]||0)+(strength(u)+1)*(JOB_PREF[d.job]||1); }
+  const ks=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]); while(ks.length<2) ks.push(pick(Object.keys(JOBS).filter(k=>!ks.includes(k)))); return ks.slice(0,2); }
+function arrangeBot(p){ const all=unitsOf(p); const cap=capOf(p); let board=[], rest=all.slice();
+  // 같은 볼은 가장 높은 성급 1개만 먼저 고려 (중복은 시너지에 안 셈)
+  const planBonus=units=>{ const S=calcSyn(units.map(u=>BY[u.id])); let v=0; for(const j of p.jobs) if(S.jobs[j]!==undefined) v+=1.2*(S.jobs[j]+1); const n=new Set(units.filter(u=>p.jobs.includes(BY[u.id].job)).map(u=>u.id)).size;
+    if(S.jobs.chef!==undefined) v+=3;   // 요리사 4: 요리의 대가 소환 (볼 하나 더 출전하는 것과 비슷한 가치)
+    if(S.jobs.farmer!==undefined){ const goal=FARM_GOAL[S.jobs.farmer]; v+=(S.jobs.farmer+1)*1.6*Math.min(1,0.35+p.healTotal/goal); }   // 농부: 출전 +1/+2의 가치 (작성자 결정: 봇이 출전 보너스를 계산)
+    return v+n*0.25; };   // 계획한 직업 시너지를 켜는 쪽을 우대
+  if(p.brain===2){ board=bestBoard2(p); rest=all.filter(u=>!board.includes(u)); }   // 봇 두뇌 2: 보드 통째로 비교
+  while(p.brain!==2&&board.length<cap&&rest.length){ let best=null,bv=-1; for(const u of rest){ if(BY[u.id].grade===5&&board.filter(x=>BY[x.id].grade===5).length>=MAX_V) continue; const v=teamScore([...board,u])+planBonus([...board,u])-(board.some(x=>x.id===u.id)?strength(u)*0.5:0); if(v>bv){bv=v;best=u;} }
+    if(!best) break; board.push(best); rest.splice(rest.indexOf(best),1); }
+  if(p.brain===2) rest.sort((a,b)=>strength(b)+synFit2(p,BY[b.id])*0.6-(strength(a)+synFit2(p,BY[a.id])*0.6));   // 주 직업 볼을 대기석에 먼저 남김
+  else rest.sort((a,b)=>strength(b)+synFit(p,BY[b.id])*0.3-(strength(a)+synFit(p,BY[a.id])*0.3));
+  p.board=[]; p.bench=Array(BENCH).fill(null);
+  for(const u of board){ u.pos=autoPos(p,BY[u.id]); p.board.push(u); }
+  rest.forEach((u,i)=>{ if(i<BENCH) p.bench[i]=u; else { p.gold+=sellValue(u,p); G.pool[u.id]+=copiesOf(u.lv); } }); }
+
+// ================= 라운드 =================
+function incomeParts(p){ const r=G.round+1; return {base:baseIncome(r),int:interestOf(p),streak:streakGold(Math.abs(p.streak)),win:p.lastWin?1:0}; }
+function startRound(){
+  G.round++; G.phase='prep'; G.timer=PREP_TIME; G.results=null; G.opp=null;
+  const r=G.round;
+  for(const p of alivePlayers()){
+    if(r>1){ G.round--; const ip=incomeParts(p); G.round++; const inc=ip.base+ip.int+ip.streak+ip.win; p.gold+=inc;
+      if(p.isMe){ toast(`💰 +${inc}`); sfx('coin'); }
+      addXp(p,XP_ROUND); }
+    if(p.locked) p.locked=false; else refreshShop(p);
+  }
+  rollEvents();
+  if(CHOICE_ROUNDS.includes(r)) for(const p of alivePlayers()) if(!p.isMe) applyChoice(p,pick(choiceOpts(p)),true);
+  if(AUG_ROUNDS.includes(r)) for(const p of alivePlayers()) if(!p.isMe) botAugment(p);
+  for(const p of alivePlayers()) if(!p.isMe){ botPrep(p); botGift(p); arrangeBot(p); }   // 작위적 난이도: 대기석 정리 뒤 2~3라운드마다 선물 볼 (작성자 요청)
+  $('banner').innerHTML=''; $('dmgPanel').style.display='none'; drawPrep(); renderAll();
+  if(BOSS_ROUNDS.includes(r)) toast('👹 보스 라운드! 이기면 좋은 보상'); else if(roundKind(r)==='pve') toast('야생 볼 라운드: 이기면 보상 상자, 라이프 피해 없음');
+  if(CHOICE_ROUNDS.includes(r)&&me().alive) showChoice();
+  else if(AUG_ROUNDS.includes(r)&&me().alive) showAugment();
+  else if(G.evPick&&me().alive) showEvPick();
+  if(me().alive){ sfx('roundStart'); FX.banner('라운드 '+r,'round',1100); }
+  BGM.play('game');
+}
+const defOf=u=>u.aug&&u.aug.length?Object.assign({},BY[u.id],{aug:u.aug}):BY[u.id];   // 증강이 붙은 볼은 정의를 복사해서 전투에 넘김
+function drawPrep(){ const p=me(); speedMul=1; setMap(G.map); setup([p.board.map(defOf)],[p.board.map(u=>u.lv)],[p.board.map(u=>u.pos)]); teamNames=['나']; }
+function groupOf(p,top){ return {defs:p.board.map(defOf),lvs:p.board.map(u=>u.lv),pos:p.board.map(u=>top?mirror(u.pos):u.pos)}; }
+function wildGroup(r){ const w=WILD_ROUND[r]||WILD_ROUND[1]; const n=w.length; if(BOSS_ROUNDS.includes(r)) return {defs:w.map(x=>WILD[x[0]]),lvs:w.map(x=>x[1]),pos:w.map((x,i)=>({x:[300,170,430][i]||300,y:i?150:110}))}; return {defs:w.map(x=>WILD[x[0]]),lvs:w.map(x=>x[1]),pos:w.map((x,i)=>({x:90+i*(420/Math.max(1,n-1||1)),y:130+(i%2)*60}))}; }
+function simBattle(A,B){ batching=true; setMap(G.map); setup([A.defs,B.defs],[A.lvs,B.lvs],[A.pos,B.pos]); setArenaEvent(G.battleEv); while(!over&&t<75) update(0.012); const res=readResult(); batching=false; return res; }
+function readResult(){ const goldBy=arenaEv?arenaEv.goldBy:null, rw={gold:teamGold.slice(0,2),ass:teamAssKill.slice(0,2),heal:teamHeal.slice(0,2)};   // 팀별 암살자 골드·처치 여부·회복량
+  if(!over) return {draw:true,surv:[],goldBy,rw}; const w=balls.find(b=>!b.dead&&!b.summon); if(!w) return {draw:true,surv:[],goldBy,rw};
+  return {goldBy,rw,winTeam:w.team,surv:balls.filter(b=>!b.dead&&!b.summon&&!b.isMaster&&b.team===w.team).map(b=>({id:b.def.id,lv:b.lv,grade:b.def.grade||0}))}; }
+function pairUp(){ const al=shuffle(alivePlayers()); const pairs=[];
+  for(let i=0;i+1<al.length;i+=2) pairs.push({a:al[i],b:al[i+1]});
+  if(al.length%2&&al.length>1){ const lone=al[al.length-1]; pairs.push({a:lone,b:pick(al.slice(0,-1)),ghost:true}); }
+  return pairs; }
+function startBattle(){
+  if(G.phase!=='prep'||G.modal) return; hideTip(); endDrag(true);
+  const p=me(), cap=capOf(p);
+  while(p.board.length>cap){ const u=p.board.sort((a,b)=>strength(a)-strength(b)).shift(); const i=benchFree(p); if(i>=0) p.bench[i]=u; else { p.gold+=sellValue(u,p); G.pool[u.id]+=copiesOf(u.lv); } toast(`출전 자리가 줄어 ${BY[u.id].name}을(를) 대기석으로 옮겼어요`); }
+  const bench=p.bench.map((u,i)=>[u,i]).filter(x=>x[0]).sort((a,b)=>strength(b[0])-strength(a[0])); let filled=0;
+  for(const u of p.board.filter(u=>BY[u.id].grade===5).slice(MAX_V)){ const i=benchFree(p); if(i>=0){ p.board.splice(p.board.indexOf(u),1); delete u.pos; p.bench[i]=u; toast('Ⅴ레벨은 1개만 출전할 수 있어요'); } }
+  while(p.board.length<cap&&bench.length){ const [u,i]=bench.shift(); if(!canField(p,u)) continue; p.bench[i]=null; u.pos=autoPos(p,BY[u.id]); p.board.push(u); filled++; }
+  if(filled) toast(`빈 출전 자리 ${filled}개를 대기석에서 채웠어요`);
+  G.phase='calc'; renderAll(); $('banner').innerHTML='<div style="font-size:15px">다른 대전 계산 중…</div>';
+  setTimeout(runRoundBattles,30);
+}
+function runRoundBattles(){
+  const r=G.round; G.results=[];
+  if(roundKind(r)==='pve'){
+    for(const p of alivePlayers()) if(!p.isMe){ const res=simBattle(groupOf(p),wildGroup(r)); G.results.push({p,pve:true,win:!res.draw&&res.winTeam===0,goldBy:res.goldBy,rw:res.rw}); }
+    startLive(groupOf(me()),wildGroup(r),'야생 볼',null,{pve:true});
+  } else {
+    const pairs=pairUp(); let mine=null;
+    for(const pr of pairs){ if(pr.a.isMe||(pr.b.isMe&&!pr.ghost)){ mine=pr; continue; }
+      G.results.push({pair:pr,res:simBattle(groupOf(pr.a),groupOf(pr.b,true))}); }
+    if(!mine){ finishRound(); return; }   // 내가 이미 탈락한 경우
+    const opp=mine.a.isMe?mine.b:mine.a; G.opp=opp; G.myPair=mine;
+    // 화면에서는 항상 내가 아래쪽 (팀 0). 결과는 pair 기준으로 되돌림
+    startLive(groupOf(me()),groupOf(opp,true),opp.name+(mine.ghost?' (유령)':''),opp,{meIsA:mine.a.isMe});
+  }
+}
+function startLive(A,B,oppName,opp,opt){
+  batching=false; setMap(G.map); setup([A.defs,B.defs],[A.lvs,B.lvs],[A.pos,B.pos]); setArenaEvent(G.battleEv); teamNames=['나',oppName]; G.phase='battle'; G.liveOpt=opt; G.dmgT=0;
+  FX.banner(`VS ${oppName}${opp&&Math.abs(opp.streak)>=2?(opp.streak>0?` 🔥${opp.streak}연승`:` 🧊${-opp.streak}연패`):''}`,'battle',1300);
+  $('dmgPanel').style.display=''; renderAll(); sfx('battleStart'); BGM.play('game');   // 같은 곡이면 이어서 재생
+}
+function skipBattle(){ if(G.phase!=='battle') return; batching=true; while(!over&&t<75) update(0.012); batching=false; endLive(); }
+function endLive(){
+  if(G.phase!=='battle') return; G.phase='result'; renderDmg();
+  const res=readResult();
+  G.mvp=findMVP(res.draw?undefined:res.winTeam);
+  if(G.liveOpt.pve) G.results.push({p:me(),pve:true,win:!res.draw&&res.winTeam===0,goldBy:res.goldBy,rw:res.rw});
+  else { // 화면 팀 0 = 나 → pair 기준(a 팀 0)으로 변환
+    const r2={...res}; if(!G.liveOpt.meIsA){ if(!res.draw) r2.winTeam=1-res.winTeam; if(res.goldBy!==null&&res.goldBy!==undefined) r2.goldBy=1-res.goldBy; r2.rw={gold:res.rw.gold.slice().reverse(),ass:res.rw.ass.slice().reverse(),heal:res.rw.heal.slice().reverse()}; } G.results.push({pair:G.myPair,res:r2,mine:true}); }
+  finishRound();
+}
+function setWin(p,w){ p.lastWin=w; p.streak=w?(p.streak>=0?p.streak+1:1):(p.streak<=0?p.streak-1:-1); }
+// 전투 뒤 보상: 암살자 골드 + 라운드당 1번 볼, 농부 누적 회복량
+function battleRewards(p,rw,i){ if(!rw||!p.alive) return;
+  const S=calcSyn(p.board.map(u=>BY[u.id]));
+  if(rw.gold[i]){ p.gold+=rw.gold[i]; if(p.isMe) toast(`🗡 암살자 처치 보상 +${rw.gold[i]}골드`); }
+  if(S.jobs.farmer!==undefined&&rw.heal[i]){ const before=p.healTotal; p.healTotal+=Math.round(rw.heal[i]);
+    if(p.isMe) for(const g of FARM_GOAL) if(before<g&&p.healTotal>=g) toast(`🌾 농부: 누적 회복 ${g} 달성!`); } }
+function finishRound(){
+  const r=G.round; let myMsg='', myRes='', lifeLost=false;
+  if(window.TEL_HOOK) window.TEL_HOOK(G.results);   // 실전 데이터 기록 (테스트용)
+  for(const x of G.results){
+    if(x.pve) battleRewards(x.p,x.rw,0); else battleRewards(x.pair.a,x.res.rw,0), (!x.pair.ghost&&battleRewards(x.pair.b,x.res.rw,1));
+    if(x.pve){ if(x.goldBy===0){ x.p.gold+=3; if(x.p.isMe) toast('🪙 황금볼 처치 +3골드'); }
+      setWin(x.p,x.win); giveChest(x.p,x.win); if(x.p.isMe){ myMsg=x.win?'야생 볼 승리! 🎁':'야생 볼 패배 (보상 절반)'; myRes=x.win?'win':'lose'; } continue; }
+    const {a,b,ghost}=x.pair, res=x.res;
+    if(res.goldBy===0||res.goldBy===1){ const gp=res.goldBy===0?a:b; if(!(ghost&&gp===b)){ gp.gold+=3; if(gp.isMe) toast('🪙 황금볼 처치 +3골드'); } }
+    if(res.draw){ for(const q of ghost?[a]:[a,b]){ q.life-=baseDmg(r); setWin(q,false); } if(x.mine){ myMsg=`무승부 (시간 초과) -${baseDmg(r)}`; myRes='lose'; lifeLost=true; } continue; }
+    const W=res.winTeam===0?a:b, L=res.winTeam===0?b:a;
+    const dmg=baseDmg(r)+res.surv.reduce((s,u)=>s+u.grade+u.lv-1,0);
+    if(ghost){ if(W===a) setWin(a,true); else { a.life-=dmg; setWin(a,false); } }
+    else { setWin(W,true); L.life-=dmg; setWin(L,false); }
+    if(x.mine){ myMsg=W.isMe?`승리! ${L.name} -${dmg}`:`패배… -${dmg}`; myRes=W.isMe?'win':'lose'; lifeLost=!W.isMe; }
+    addLog(`${W.name} ▶ ${L.name}${ghost?' (유령전)':''}${ghost&&W===a?'':' -'+dmg}`);
+  }
+  const dead=alivePlayers().filter(p=>p.life<=0).sort((x,y)=>x.life-y.life);
+  for(const p of dead){ p.alive=false; p.place=alivePlayers().length+1; for(const u of unitsOf(p)) G.pool[u.id]+=copiesOf(u.lv); addLog(`💀 ${p.name} 탈락 (${p.place}등)`); }
+  if(myMsg) FX.banner(`${myMsg}<br>${mvpHTML(G.mvp)}`,myRes==='win'?'win':'lose',0); else $('banner').innerHTML=''; renderAll();
+  if(myRes==='win') sfx('roundWin'); else if(myRes){ sfx('roundLose'); if(lifeLost) setTimeout(()=>sfx('lifeLoss'),250); }
+  if(!me().alive){ setTimeout(()=>gameOver(false),1600); return; }
+  if(alivePlayers().length===1){ me().place=1; setTimeout(()=>gameOver(true),1600); return; }
+  setTimeout(()=>{ if(G.phase==='result') startRound(); },2600);
+}
+function giveChest(p,win){ const r=G.round;
+  if(!win){ const g=1+Math.floor(Math.random()*2); p.gold+=g; if(p.isMe) toast(`보상 상자 (절반): +${g}골드`); return; }
+  if(Math.random()<0.5){ const g=2+Math.floor(Math.random()*3); p.gold+=g; if(p.isMe) toast(`🎁 보상 상자: +${g}골드`); return; }
+  if(BOSS_ROUNDS.includes(r)){ const gr=r>=18?4:3, ds=BALLS.filter(d=>d.grade===gr&&G.pool[d.id]>0), d=ds.length?pick(ds):null; p.gold+=3;   // 보스 보상: Ⅲ(11R)/Ⅳ(18R) 볼 + 3골드
+    if(d&&hasRoom(p)){ G.pool[d.id]--; addUnit(p,d.id,1); if(p.isMe) toast(`👑 보스 처치! ${d.name} + 3골드`); } else { p.gold+=gr; if(p.isMe) toast('👑 보스 처치! 골드 보상'); } return; }
+  const gr=r<=3?1:r>=21?3:2; const ds=BALLS.filter(d=>d.grade===gr&&G.pool[d.id]>0); const d=ds.length?pick(ds):null;
+  if(d&&(p.board.length<capOf(p)||benchFree(p)>=0)){ G.pool[d.id]--; addUnit(p,d.id,1); if(p.isMe) toast(`🎁 보상 상자: ${d.name}!`); }
+  else { p.gold+=3; if(p.isMe) toast('🎁 보상 상자: +3골드'); } }
+function gameOver(won){ G.phase='over'; const place=won?1:me().place; BGM.stop(won?0.5:1.5); sfx(won?'fanfare':'gameOver'); const g0=G; setTimeout(()=>{ if(G===g0&&G.phase==='over') BGM.play('title'); },2600);   // 결과 음 끝나면 타이틀 음악
+  showModal(`<h2>${won?'🏆 우승!':'게임 종료'}</h2><div class="muted">${place}등 · ${G.round}라운드</div>
+    <div style="margin-top:10px">${G.players.slice().sort((a,b)=>(a.alive?0:a.place)-(b.alive?0:b.place)).map(q=>`<div class="pl ${q.isMe?'me':''}"><span style="color:${q.color}">●</span> ${q.name} <span class="muted" style="margin-left:auto">${q.alive?'생존':q.place+'등'}</span></div>`).join('')}</div>
+    <div style="margin-top:14px;text-align:right;display:flex;gap:8px;justify-content:flex-end"><button onclick="toTitle()">처음 화면으로</button><button class="primary" onclick="newGame()">다시 하기</button></div>`); }
+
+// ================= 이벤트 (운 요소) =================
+const PREP_EV={
+ sale:{t:'🛒 떠돌이 상인',d:'이번 정비 동안 모든 볼 가격 -1골드 (최소 1)'},
+ dice:{t:'🎲 행운의 주사위',d:'주사위를 굴려 1~6골드를 받아요'},
+ freeroll:{t:'🔄 공짜 리롤',d:'무료 리롤 2회'},
+ vip:{t:'💎 특별 손님',d:'상점 첫 칸에 Ⅲ~Ⅳ레벨 볼이 하나 나와요 (플레이어 레벨과 무관)'},
+ tax:{t:'💸 세금 징수',d:'모두 보유 골드의 10%를 잃어요 (최대 5)'},
+ train:{t:'🏋 특별 훈련',d:'XP +3'},
+ gamble:{t:'🎰 도박사',d:'5골드를 걸면 50% 확률로 12골드 (걸지 말지 선택)'},
+ treasure:{t:'🎁 보물 상자',d:'무작위 Ⅰ~Ⅱ레벨 볼 1개 (자리가 없으면 2골드)'},
+ clearance:{t:'🏷 재고 정리',d:'이번 정비 동안 볼을 산 값 그대로 팔 수 있어요'},
+ bank:{t:'🏦 은행 보너스',d:'지금 이자만큼 골드를 바로 한 번 더 받아요'},
+ coupon:{t:'🎟 공짜 쿠폰',d:'이번 정비 동안 상점에서 처음 사는 볼 1개가 공짜'},
+ jobday:{t:'🎯 직업 장날',d:'상점이 한 직업 볼로만 채워져요'},
+ overtime:{t:'⏳ 여유 시간',d:'이번 정비 시간 +15초'},
+ lucky:{t:'🍀 행운의 상점',d:'이번 정비 동안 상점 확률이 한 레벨 위'},
+ gift:{t:'💝 동료 선물',d:'가진 ★1 볼 하나를 복사해서 한 개 더 줘요'},
+ underdog:{t:'🤝 응원금',d:'라이프가 하위 3등 안이면 6골드, 아니면 2골드'},
+};
+// 이벤트 한 줄 요약 (정비 화면 적 진영 쪽에 표시)
+const EV_SHORT={sale:'모든 볼 1골드 할인',dice:'1~6골드 받음',freeroll:'무료 리롤 2회',vip:'상점 첫 칸에 Ⅲ~Ⅳ',tax:'골드 10% 세금 (최대 5)',train:'XP +3',gamble:'5골드 걸고 50%로 12골드',
+  treasure:'Ⅰ~Ⅱ 볼 1개',clearance:'산 값 그대로 판매',bank:'이자만큼 골드 한 번 더',coupon:'첫 구매 공짜',jobday:'상점이 한 직업 볼로',overtime:'정비 시간 +15초',lucky:'상점 확률 한 레벨 위',gift:'가진 ★1 볼 하나 복사',underdog:'라이프 하위 3명이면 +6골드',
+  meteor:'운석에 맞으면 체력 15%',spring:'가운데 샘에서 회복',wind:'한쪽으로 밀려남',haste:'모두 이동 +35%',gold:'황금볼 잡으면 +3골드',lava:'벽에 닿으면 체력 4%',frenzy:'모든 피해 +30%',vortex:'가운데로 끌려감',
+  quake:'3초마다 튕겨 나감',giant:'모두 커지고 체력 +20%',shrink:'안전 구역이 줄어듦',mirror:'투사체가 벽에 한 번 튕김',
+  map_donut:'가운데 큰 구멍',map_star:'별 모양 경기장',map_walls:'양옆 벽이 밀고 들어옴',map_pillars:'기둥 5개가 길·투사체를 막음',map_spikes:'가시 기둥에 닿으면 체력 5%',map_shock:'5초마다 장판 안 볼 기절',map_river:'가운데 용암 강, 지나면 피해'};
+// 이벤트·맵은 한 라운드 앞서 미리 정해서 보여 줌. 한 번 나온 이벤트는 그 게임에서 다시 안 나옴 (작성자 요청)
+const MAPS=['donut','star','walls','pillars','spikes','shock','river'];
+function rollNext(r){ const used=G.usedEv||(G.usedEv=new Set()); const free=ks=>ks.filter(k=>!used.has(k)); const n={prep:null,battle:null,map:'square'};
+  if(r>=2&&!CHOICE_ROUNDS.includes(r)&&!AUG_ROUNDS.includes(r)&&Math.random()<0.6) n.prep='pick';   // 정비 이벤트 60%: 플레이어마다 카드 3장 중 선택 (2026-12-01)
+  if(r>=4&&Math.random()<0.5){ const f=free(Object.keys(EV_NAME)); if(f.length){ n.battle=pick(f); used.add(n.battle); } }                           // 전투 이벤트 50%
+  if(r>=3&&roundKind(r)==='pvp'&&Math.random()<0.7) n.map=pick(MAPS);                                                                                   // 맵 70%
+  return n; }
+function rollEvents(){ const r=G.round; const cur=G.next&&G.next.r===r?G.next:Object.assign(rollNext(r),{r}); G.prepEv=null; G.evPick=cur.prep==='pick'; G.battleEv=cur.battle; G.map=cur.map;
+  G.next=Object.assign(rollNext(r+1),{r:r+1}); setMap(G.map);
+  for(const p of G.players){ p.coupon=false; p.lucky=false; p.sale=false; p.clearance=false; p.prepEv=null; p.evOpts=null; }
+  if(!G.evPick) return;
+  for(const p of alivePlayers()){ const ks=evOffers(p); if(p.isMe) p.evOpts=ks; else applyPrepEv(p,ks.map(k=>[k,botEvScore(p,k)]).sort((a,b)=>b[1]-a[1])[0][0]); } }
+function showGamble(){ G.modal=true;
+  showModal(`<h2>🎰 도박사</h2><div class="muted">"5골드를 걸어 보시겠소? 이기면 12골드!" (고르는 동안 정비 시간이 멈춰요)</div>
+    <div class="opts"><div class="opt" data-k="yes"><b>🪙 5골드 걸기</b><span class="muted">50%: +12골드 / 50%: 잃음</span></div><div class="opt" data-k="no"><b>사양하기</b><span class="muted">아무 일도 없어요</span></div></div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>el.onclick=()=>{ const p=me(); let msg='도박사를 보냈어요';
+    if(el.dataset.k==='yes'){ if(p.gold<5) msg='골드가 부족해요'; else { p.gold-=5; if(Math.random()<0.5){ p.gold+=12; msg='🎉 당첨! +12골드 (순이익 +7)'; } else msg='😢 꽝! -5골드'; } }
+    closeChoice(msg); }); }
+
+// ================= 증강 (2026-12-01 작성자: 볼 하나를 강화하는 옵션 3개 중 1개) =================
+const AUGS={
+ atk:{t:'💪 공격력 +40%'}, hp:{t:'❤️ 체력 +50%'}, cd:{t:'⏱ 스킬 쿨타임 -30%'}, aspd:{t:'⚡ 공격속도 +40%'},
+ guard:{t:'🛡 받는 피해 -20%'}, skill:{t:'✨ 스킬 피해 +40%'}, spd:{t:'👟 이동속도 +30% · 체력 +20%'},
+};
+function augOffers(p){ const us=p.board.length?p.board.slice():unitsOf(p); if(!us.length) return [];
+  const ord=shuffle(us.slice()).sort((a,b)=>strength(b)-strength(a)).slice(0,5); const ks=shuffle(Object.keys(AUGS)); const out=[];
+  for(let i=0;i<3;i++) out.push({uid:ord[i%ord.length].uid,k:ks[i]}); return out; }
+function applyAug(p,o){ const u=unitsOf(p).find(x=>x.uid===o.uid); if(!u) return false; u.aug=(u.aug||[]).concat(o.k); return u; }
+function showAugment(){ const p=me(), os=augOffers(p); if(!os.length){ p.gold+=5; return toast('볼이 없어 증강 대신 5골드'); } G.modal=true;
+  showModal(`<h2>✦ 증강</h2><div class="muted">볼 하나를 영구히 강화해요. 합성해도 유지돼요. (고르는 동안 정비 시간이 멈춰요)</div>
+    <div class="opts vcards">${os.map((o,i)=>{ const u=unitsOf(p).find(x=>x.uid===o.uid), d=BY[u.id]; const [ic,...rest]=AUGS[o.k].t.split(' ');
+      return `<div class="opt" data-i="${i}"><div class="vk">증강</div><div class="vic">${ic}</div><b>${rest.join(' ')}</b>${ballDiv(u.id,34)}<span>${d.name} <span style="color:var(--gold)">${starTxt(u.lv)}</span></span>${u.aug&&u.aug.length?`<span class="muted" style="font-size:11px">이미 증강 ${u.aug.length}개</span>`:''}</div>`; }).join('')}</div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>el.onclick=()=>{ const o=os[+el.dataset.i]; const u=applyAug(p,o); closeChoice(u?`✦ ${BY[u.id].name}: ${AUGS[o.k].t}`:'증강 실패'); }); }
+function botAugment(p){ const os=augOffers(p); if(!os.length){ p.gold+=5; return; } applyAug(p,os[0]); }
+
+// ================= 정비 이벤트 카드 (2026-12-01 작성자: 세로 카드 2~3장 중 선택, 플레이어마다 따로) =================
+const EV_PICK_POOL=Object.keys(PREP_EV).filter(k=>k!=='tax');   // 손해만 보는 세금은 고를 이유가 없어 뺌
+function evOffers(p){ const used=p.usedEv||(p.usedEv=new Set()); let f=EV_PICK_POOL.filter(k=>!used.has(k)); if(f.length<3) f=EV_PICK_POOL.slice(); return shuffle(f).slice(0,3); }
+function botEvScore(p,k){ const r=G.round; const behind=p.level<BOT_LV_PLAN(r); const one=unitsOf(p).some(u=>u.lv===1);
+  const low=alivePlayers().sort((a,b)=>a.life-b.life).slice(0,3).includes(p);
+  const v={bank:interestOf(p)+0.5,dice:3.5,treasure:3,gift:one?4:0,train:behind?5:2.5,freeroll:3,lucky:3,vip:3.2,coupon:2.8,sale:2,clearance:1,jobday:2.2,overtime:0,underdog:low?6:2,gamble:p.gold>=15?3:0}[k];
+  return (v===undefined?1:v)+Math.random()*1.5; }
+function applyPrepEv(p,k){ (p.usedEv||(p.usedEv=new Set())).add(k); p.prepEv=k; if(p.isMe) G.prepEv=k;
+  if(k==='overtime'&&p.isMe) G.timer+=15;
+  else if(k==='underdog'){ const low=alivePlayers().sort((a,b)=>a.life-b.life).slice(0,3).includes(p); const n=low?6:2; p.gold+=n; if(p.isMe) toast(`🤝 응원금 +${n}`); }
+  else if(k==='sale') p.sale=true;
+  else if(k==='clearance') p.clearance=true;
+  else if(k==='dice'){ const n=1+Math.floor(Math.random()*6); p.gold+=n; if(p.isMe) toast(`🎲 주사위 ${n}! +${n}골드`); }
+  else if(k==='freeroll') p.freeRolls+=2;
+  else if(k==='vip'){ const gr=Math.random()<0.7?3:4; const ds=BALLS.filter(d=>d.grade===gr&&G.pool[d.id]>0); if(ds.length) p.shop[0]=pick(ds).id; }
+  else if(k==='tax'){ const n=Math.min(5,Math.floor(p.gold*0.1)); p.gold-=n; }
+  else if(k==='train') addXp(p,3);
+  else if(k==='treasure'){ const ds=BALLS.filter(d=>d.grade<=2&&G.pool[d.id]>0); const d=ds.length?pick(ds):null; if(d&&hasRoom(p)){ G.pool[d.id]--; addUnit(p,d.id,1); if(p.isMe) toast(`🎁 보물 상자: ${d.name}!`); } else { p.gold+=2; if(p.isMe) toast('🎁 보물 상자: +2골드'); } }
+  else if(k==='bank'){ const n=interestOf(p); p.gold+=n; if(p.isMe) toast(`🏦 은행 보너스 +${n}골드`); }
+  else if(k==='coupon') p.coupon=true;
+  else if(k==='lucky'){ p.lucky=true; refreshShop(p); }
+  else if(k==='jobday'){ const j=p.isMe?pick(Object.keys(JOBS)):pick(p.jobs); const ds=BALLS.filter(d=>d.job===j&&G.pool[d.id]>0&&(ODDS[Math.min(MAX_LV,p.level+1)][d.grade-1]>0)); if(ds.length) p.shop=p.shop.map(()=>pick(ds).id); if(p.isMe) toast(`🎯 ${JOBS[j]} 장날!`); }
+  else if(k==='gift'){ const us=unitsOf(p).filter(u=>u.lv===1); if(us.length&&hasRoom(p)){ const u=pick(us); if(G.pool[u.id]>0){ G.pool[u.id]--; addUnit(p,u.id,1); if(p.isMe) toast(`💝 ${BY[u.id].name} +1`); } } }
+  else if(k==='gamble'&&!p.isMe&&p.gold>=15&&Math.random()<0.5){ p.gold-=5; if(Math.random()<0.5) p.gold+=12; } }
+function showEvPick(){ const p=me(), ks=p.evOpts||[]; if(!ks.length) return; G.modal=true;
+  showModal(`<h2>🎴 정비 이벤트</h2><div class="muted">이번 정비에 쓸 이벤트를 하나 골라요. 다른 플레이어도 각자 골라요. (고르는 동안 정비 시간이 멈춰요)</div>
+    <div class="opts vcards">${ks.map(k=>{ const [ic,...rest]=PREP_EV[k].t.split(' '); return `<div class="opt" data-k="${k}"><div class="vk">이벤트</div><div class="vic">${ic}</div><b>${rest.join(' ')}</b><span class="muted">${PREP_EV[k].d}</span></div>`; }).join('')}</div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>el.onclick=()=>{ const k=el.dataset.k; p.evOpts=null; applyPrepEv(p,k);
+    if(k==='gamble'){ G.modal=false; hideModal(); drawPrep(); renderAll(); return showGamble(); }
+    closeChoice(PREP_EV[k].t); }); }
+
+// ================= 보상 선택 =================
+const CHOICES={
+ gold6:{t:'🪙 골드 +6',d:'바로 6골드.'},
+ rolls4:{t:'🔄 무료 리롤 4회',d:'리롤 4번을 공짜로.'},
+ jobBall:{t:'🎯 원하는 직업 볼',d:'직업을 고르면 그 직업 볼 1개 (볼 레벨은 지금 상점 확률로).'},
+ interest2:{t:'📈 이자 +2 (3라운드)',d:'다음 3라운드 동안 이자 2골드씩 더.'},
+ xp6:{t:'⬆ XP +6',d:'플레이어 레벨 XP 6을 바로.'},
+ pick2:{t:'🃏 둘 중 하나',d:'같은 볼 레벨의 볼 2개 중 1개.'},
+};
+function choiceOpts(p){ let ks=Object.keys(CHOICES); if(p.level>=MAX_LV) ks=ks.filter(k=>k!=='xp6'); return shuffle(ks).slice(0,3); }
+function hasRoom(p){ return p.board.length<capOf(p)||benchFree(p)>=0; }
+function giveJobBall(p,job){ const ds=BALLS.filter(d=>d.job===job&&G.pool[d.id]>0); const w=ds.map(d=>ODDS[p.level][d.grade-1]||0); const tot=w.reduce((a,b)=>a+b,0);
+  let d; if(tot<=0) d=ds.sort((a,b)=>a.grade-b.grade)[0]; else { let x=Math.random()*tot; d=ds.find((q,i)=>(x-=w[i])<0); }
+  if(d&&hasRoom(p)){ G.pool[d.id]--; addUnit(p,d.id,1); return d; } p.gold+=4; return null; }
+function pick2Opts(p){ const g=rollGrade(p.level); return shuffle(BALLS.filter(d=>d.grade===g&&G.pool[d.id]>0)).slice(0,2); }
+function applyChoice(p,k,auto){
+  if(k==='gold6') p.gold+=6; else if(k==='rolls4') p.freeRolls+=4; else if(k==='interest2') p.intBonusUntil=G.round+3; else if(k==='xp6') addXp(p,6);
+  else if(k==='jobBall'&&auto) giveJobBall(p,pick(p.jobs));
+  else if(k==='pick2'&&auto){ const o=pick2Opts(p); if(o.length&&hasRoom(p)){ G.pool[o[0].id]--; addUnit(p,o[0].id,1); } } }
+function showChoice(){ const p=me(); const ks=choiceOpts(p); G.modal=true;
+  showModal(`<h2>보상 선택</h2><div class="muted">하나를 골라요. (고르는 동안 정비 시간이 멈춰요)</div>
+    <div class="opts">${ks.map(k=>`<div class="opt" data-k="${k}"><b>${CHOICES[k].t}</b><span class="muted">${CHOICES[k].d}</span></div>`).join('')}</div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>el.onclick=()=>{ const k=el.dataset.k;
+    if(k==='jobBall') return showJobPick(); if(k==='pick2') return showPick2();
+    applyChoice(p,k); closeChoice(CHOICES[k].t); }); }
+function showJobPick(){ showModal(`<h2>직업 고르기</h2><div class="opts">${Object.keys(JOBS).map(j=>`<div class="opt" data-j="${j}"><b>${icon(j,20)} ${JOBS[j]}</b><span class="muted">${jobDefs(j).map(d=>d.name).join(', ')}</span></div>`).join('')}</div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>el.onclick=()=>{ const d=giveJobBall(me(),el.dataset.j); closeChoice(d?`${d.name} 획득`:'자리가 없어 4골드로 받음'); }); }
+function showPick2(){ const o=pick2Opts(me()); if(!o.length){ me().gold+=4; return closeChoice('볼이 없어 4골드로 받음'); }
+  showModal(`<h2>둘 중 하나</h2><div class="opts">${o.map(d=>`<div class="opt" data-id="${d.id}">${cardInner(d.id)}</div>`).join('')}</div>`);
+  document.querySelectorAll('#modal .opt').forEach(el=>{ el.onmouseenter=e=>showTipFor(el.dataset.id,1,e); el.onmousemove=moveTip; el.onmouseleave=hideTip;
+    el.onclick=()=>{ hideTip(); const id=el.dataset.id; if(hasRoom(me())){ G.pool[id]--; addUnit(me(),id,1); closeChoice(`${BY[id].name} 획득`); } else { me().gold+=4; closeChoice('자리가 없어 4골드로 받음'); } }; }); }
+function closeChoice(msg){ G.modal=false; hideModal(); toast(msg); drawPrep(); renderAll(); }
+function showModal(html){ $('modalBox').innerHTML=html; $('modal').style.display='flex'; if(G&&G.phase!=='over') sfx('cardOpen'); }
+function hideModal(){ if($('modal').style.display==='flex'&&G&&G.phase!=='over') sfx('cardPick'); $('modal').style.display='none'; }
+
+// ================= 화면 =================
+const ballDiv=(id,size)=>`<div class="ball" style="background:${BY[id].color};width:${size||32}px;height:${size||32}px"></div>`;
+const rnBadge=g=>`<span style="color:${GHEX[g]};font-weight:900">${RN[g]}</span>`;
+function unitTile(u){ const d=BY[u.id];
+  return `<div class="unit" data-uid="${u.uid}">${u.lv>1?`<span class="stTag">${starTxt(u.lv)}</span>`:''}<span class="rnTag">${rnBadge(d.grade)}</span>
+    ${ballDiv(u.id,u.lv===3?36:u.lv===2?34:30)}<span class="nm">${d.name}${u.aug&&u.aug.length?` <span style="color:#e599f7" title="${u.aug.map(k=>AUGS[k].t).join(', ')}">✦${u.aug.length>1?u.aug.length:''}</span>`:''}</span>${icRow(d)}</div>`; }
+function cardInner(id){ const d=BY[id];
+  return `<div class="row1">${ballDiv(id,24)}<span class="nm">${d.name}</span></div>
+    <div class="lbl">직업 <span class="icrow" style="display:inline-flex;vertical-align:middle">${icDot(d.job)}</span> ${JOBS[d.job]}</div>
+    <div class="lbl">속성 <span class="icrow" style="display:inline-flex;vertical-align:middle">${d.traits.map(k=>icDot(k)).join('')}</span> ${d.traits.join(' · ')}</div>`; }
+function renderAll(){
+  const p=me(), r=G.round, cap=capOf(p), prep=G.phase==='prep';
+  $('roundTxt').textContent=`라운드 ${r}`+(roundKind(r)==='pve'?' · 야생 볼':CHOICE_ROUNDS.includes(r)?' · 보상 선택':AUG_ROUNDS.includes(r)?' · 증강':'');
+  $('lifeTxt').textContent=Math.max(0,p.life); $('goldTxt').textContent=p.gold;
+  $('intTxt').textContent=`이자 +${interestOf(p)}`+(p.gold<50?` (다음 ${Math.min(50,(Math.floor(p.gold/10)+1)*10)})`:' 최대');
+  $('lvTxt').textContent=`플레이어 Lv.${p.level}`; $('xpFill').style.width=p.level>=MAX_LV?'100%':(p.xp/XP_NEED[p.level]*100)+'%';
+  const capUp=p.level<MAX_LV&&CAP_BY_LV[p.level+1]>CAP_BY_LV[p.level];   // 다음 레벨에 출전 칸이 늘어나는지
+  $('xpTxt').innerHTML=p.level>=MAX_LV?'최대 레벨':`XP ${p.xp}/${XP_NEED[p.level]} · 출전 ${cap}칸`+(capUp?` · <span class="capUp">Lv.${p.level+1} 출전 +1</span>`:'');
+  $('xpBtn').innerHTML=p.level>=MAX_LV?'⬆ 최대 레벨':`⬆ 레벨업 XP ${XP_BUY} <span style="color:var(--gold)">🪙${XP_COST}</span>`+(capUp?`<span class="unl">🔓 다음 Lv 출전 +1</span>`:'');
+  $('xpBtn').classList.toggle('unlock',capUp); $('xpBtn').title=capUp?`Lv.${p.level+1}이 되면 출전 칸이 ${CAP_BY_LV[p.level+1]}칸으로 늘어나요`:'';
+  $('xpBtn').disabled=!prep||p.level>=MAX_LV||p.gold<XP_COST;
+  $('streakTxt').innerHTML=Math.abs(p.streak)>=2?(p.streak>0?`<span class="stk win" style="padding:3px 8px">🔥 ${p.streak}연승</span>`:`<span class="stk lose" style="padding:3px 8px">🧊 ${-p.streak}연패</span>`):'';
+  $('evTxt').innerHTML=(G.prepEv?`<span class="evChip" title="${PREP_EV[G.prepEv].d}">${PREP_EV[G.prepEv].t}</span>`:'')+(G.battleEv?`<span class="evChip battle" title="${EV_DESC[G.battleEv]}">전투: ${EV_NAME[G.battleEv]}</span>`:'');
+  $('readyBtn').disabled=!prep; $('skipBtn').disabled=G.phase!=='battle';
+  $('rollBtn').textContent=p.freeRolls>0?`🔄 무료 리롤 (${p.freeRolls})`:`🔄 리롤 🪙${REROLL}`; $('rollBtn').disabled=!prep||(p.freeRolls<=0&&p.gold<REROLL);
+  $('lockBtn').textContent=p.locked?'🔒 잠김':'🔓 잠금'; $('lockBtn').classList.toggle('on',p.locked); $('lockBtn').disabled=!prep;
+  $('boardHead').innerHTML=`출전 <b style="color:var(--text)">${p.board.length} / ${cap}</b>`;
+  $('benchRow').innerHTML=p.bench.map((u,i)=>`<div class="slot" data-i="${i}">${u?unitTile(u):''}</div>`).join('');
+  $('benchHead').textContent=`${p.bench.filter(Boolean).length} / ${BENCH}`;
+  const o=ODDS[p.level], n=ODDS[Math.min(MAX_LV,p.level+1)];
+  $('oddsTxt').innerHTML=`상점 확률 Lv.${p.level}${p.level<MAX_LV?` <span class="muted">→ Lv.${p.level+1}</span>`:''}: `+[1,2,3,4,5].map(g=>{ const a=o[g-1], b=n[g-1];
+    return `${rnBadge(g)} ${a}%`+(p.level<MAX_LV&&a!==b?`<span style="color:${b>a?'#69db7c':'#ff8787'};font-size:11px">→${b}</span>`:''); }).join(' · ')
+    +(p.level<MAX_LV&&CAP_BY_LV[p.level+1]>CAP_BY_LV[p.level]?` <span style="color:#69db7c;font-size:11px">· 출전 +1</span>`:'');
+  const ip=incomeParts(p); $('incomeTxt').innerHTML=`다음 수입 <b style="color:var(--gold)">+${ip.base+ip.int+ip.streak+ip.win}</b> <span class="muted">(기본 ${ip.base} · 이자 ${ip.int} · ${p.streak<0?'연패':'연승'} ${ip.streak} · 승리 ${ip.win})</span>`;
+  $('shopRow').innerHTML=p.shop.map((id,k)=>{ if(!id) return `<div class="card empty"></div>`; const d=BY[id]; const own=unitsOf(p).filter(u=>u.id===id&&u.lv<3).length;
+    const mh=mergeHint(p,id); return `<div class="card g${d.grade} ${canBuy(p,id)&&prep?'':'cant'} ${mh===3?'glow3':mh===2?'glow2':''}" title="${mh===3?'사면 ★★★ 3성급 완성!':mh===2?'사면 ★★ 2성급 완성!':''}" data-k="${k}"><span style="position:absolute;right:7px;top:5px">${rnBadge(d.grade)}</span>${cardInner(id)}<span class="price">🪙${priceOf(id,p)}${priceOf(id,p)<d.grade?` <s class="muted">${d.grade}</s>`:''}</span></div>`; }).join('');
+  renderSyn(); renderPlayers(); renderSched(); bindDom();
+  FX.numbers({life:Math.max(0,p.life),gold:p.gold,level:p.level});
+}
+// 상점 볼을 사면 합성이 되는지: 2 = ★★ 완성, 3 = ★★★까지 완성
+function mergeHint(p,id){ const us=unitsOf(p).filter(u=>u.id===id), c1=us.filter(u=>u.lv===1).length, c2=us.filter(u=>u.lv===2).length; if(c1<2) return 0; return c2>=2?3:2; }
+function synState(units){ const ids=[...new Set(units.map(u=>u.id))], defs=ids.map(id=>BY[id]); const out=[];
+  for(const j in JOBSYN){ const n=defs.filter(d=>d.job===j).length; if(n) out.push({k:j,n,t:JOBSYN[j].t,job:true}); }
+  for(const tr in TRAITS){ const n=defs.filter(d=>d.traits.includes(tr)).length; if(n) out.push({k:tr,n,t:TRAITS[tr].t}); }
+  for(const s of out){ let k=-1; s.t.forEach((x,i)=>{ if(s.n>=x) k=i; }); s.tier=k; }
+  return out.sort((a,b)=>(b.tier>=0)-(a.tier>=0)||b.tier-a.tier||b.n-a.n); }
+const tierColor=s=>s.tier<0?'#3a4050':s.tier===s.t.length-1?'#ffd43b':s.tier===0?'#cd8b4f':'#c0c7d0';
+function synRow(s){ return `<div class="syn ${s.tier<0?'off':'on'}" style="--gl:${tierColor(s)}" data-syn="${s.k}">
+  <div class="badge" style="border-color:${tierColor(s)};${s.tier===s.t.length-1?'box-shadow:0 0 10px rgba(255,212,59,.45)':''}">${icon(s.k,19)}</div>
+  <div><div class="nm">${synName(s.k)}</div><div class="steps">${s.t.map(x=>s.n>=x?`<b>${x}</b>`:x).join(' › ')}</div></div>
+  <div class="cnt" style="color:${s.tier>=0?'var(--text)':'var(--muted)'}">${s.n}</div></div>`; }
+function farmBar(s){ if(s.k!=='farmer') return ''; const p=me(), tier=Math.max(0,s.tier), nextI=FARM_GOAL.findIndex((g,i)=>i<=tier&&p.healTotal<g), goal=nextI>=0?FARM_GOAL[nextI]:FARM_GOAL[tier], k=Math.min(1,p.healTotal/goal), b=farmBonus(p);
+  return `<div class="farmBar" title="농부 3/4/5: 누적 회복 3000/6000/10000마다 출전 +1 (켜진 단계까지), 농부 볼 체력 +10/20/80%. 농부 시너지가 켜진 라운드의 회복만 쌓임"><div class="lbl"><span>🌾 누적 회복 ${p.healTotal} / ${goal}</span><span>${b?`출전 +${b}`:s.tier<0?'농부 3명부터':''}</span></div>
+    <div class="bar"><div style="width:${k*100}%"></div></div></div>`; }
+function renderSyn(){ const S=synState(me().board); const J=S.filter(s=>s.job), T=S.filter(s=>!s.job);
+  $('synList').innerHTML=S.length?`<div class="secHd job">직업 ${J.filter(s=>s.tier>=0).length}개 발동</div>${J.map(s=>synRow(s)+farmBar(s)).join('')||'<div class="muted">-</div>'}<div class="secHd tr">속성 ${T.filter(s=>s.tier>=0).length}개 발동</div>${T.map(synRow).join('')||'<div class="muted">-</div>'}`
+    :'<div class="muted">볼을 경기장(내 진영)에 놓으면 표시돼요</div>'; }
+// 라운드 일정: 이번 라운드 이벤트 카드 + 앞으로 6라운드 (작성자 피드백: 오른쪽 아래 빈칸)
+function roundLabel(r){ if(BOSS_ROUNDS.includes(r)) return ['👹','보스',r>=18?'화염용 + 거인골렘 · 이기면 Ⅳ볼':'거인골렘 · 이기면 Ⅲ볼']; if(PVE_ROUNDS.includes(r)) return ['🌿','야생 볼','라이프 피해 없음 · 이기면 보상 상자'];
+  if(CHOICE_ROUNDS.includes(r)) return ['🎁','보상 선택 + 대전',`패배 시 ${baseDmg(r)} + 남은 볼`];
+  if(AUG_ROUNDS.includes(r)) return ['✦','증강 + 대전',`볼 하나 영구 강화 · 패배 시 ${baseDmg(r)} + 남은 볼`];
+  return ['⚔','대전',`패배 시 ${baseDmg(r)} + 남은 볼`]; }
+function renderSched(){ const r=G.round; let h='';
+  if(G.prepEv) h+=`<div class="evCard"><b>정비: ${PREP_EV[G.prepEv].t}</b><span class="muted">${PREP_EV[G.prepEv].d}</span></div>`;
+  if(G.battleEv) h+=`<div class="evCard battle"><b>전투: ${EV_NAME[G.battleEv]}</b><span class="muted">${EV_DESC[G.battleEv]}</span></div>`;
+  if(G.map&&G.map!=='square') h+=`<div class="evCard" style="border-left-color:#74c0fc"><b>맵: ${MAP_NAME[G.map]}</b><span class="muted">${MAP_DESC[G.map]}</span></div>`;
+  if(!G.prepEv&&!G.battleEv&&(!G.map||G.map==='square')) h+=`<div class="muted" style="font-size:12px;margin-bottom:6px">이번 라운드 이벤트 없음</div>`;
+  for(let k=r;k<r+6;k++){ const [ic,nm,ds]=roundLabel(k); h+=`<div class="sch ${k===r?'now':''}"><span class="r">R${k}</span><div><div class="k">${ic} ${nm}${k===r?' <span style="color:var(--blue);font-size:11px">지금</span>':''}</div><div class="d">${ds}</div></div></div>`; }
+  $('schedList').innerHTML=h; }
+function renderPlayers(){ const ps=G.players.slice().sort((a,b)=>(b.alive-a.alive)||b.life-a.life);
+  $('plList').innerHTML=ps.map(q=>`<div class="pl ${q.isMe?'me':''} ${G.opp===q?'opp':''} ${q.alive?'':'dead'}"><span style="color:${q.color};font-size:14px">●</span>
+    <span style="width:58px;white-space:nowrap;overflow:hidden">${q.name}</span>
+    <span class="stk ${q.streak>=2?'win':q.streak<=-2?'lose':''}" title="${q.streak>=2?q.streak+'연승':q.streak<=-2?(-q.streak)+'연패':''}">${q.streak>=2?'🔥'+q.streak:q.streak<=-2?'🧊'+(-q.streak):''}</span>
+    <div class="bar"><div style="width:${Math.max(0,q.life)}%;background:${q.life>50?'#51cf66':q.life>25?'#ffd43b':'#ff6b6b'}"></div></div>
+    <span class="lf">${q.alive?Math.max(0,q.life):q.place+'등'}</span></div>`).join(''); }
+// 딜량 그래프 (아군·적 모두, 이름이 잘리지 않게 두 줄로)
+function renderDmg(){ const bs=balls.filter(b=>!b.summon&&!b.isMaster&&b.def.grade!==undefined&&!b.neutral); if(!bs.length) return;
+  const mx=Math.max(1,...bs.map(b=>b.st.dmg));
+  const sec=(ti,label)=>{ const list=bs.filter(b=>b.team===ti).sort((a,b)=>b.st.dmg-a.st.dmg); const tot=list.reduce((s,b)=>s+b.st.dmg,0);
+    return `<div class="dmSec" style="color:${TEAM_COL[ti]}"><span>${label}</span><span>합계 ${Math.round(tot)}</span></div>`+list.map(b=>`<div class="dm ${b.dead?'dead':''}">
+      <div class="top"><span class="ball" style="background:${b.def.color};width:14px;height:14px;border-width:2px"></span><span>${b.def.name}</span>${b.lv>1?`<span style="color:var(--gold)">${starTxt(b.lv)}</span>`:''}
+      <span class="sub">${b.st.kills?'처치 '+b.st.kills:''}${b.st.heal?' 회복 '+Math.round(b.st.heal):''}</span><span class="v">${Math.round(b.st.dmg)}</span></div>
+      <div class="bar"><div style="width:${b.st.dmg/mx*100}%;background:${TEAM_COL[ti]}"></div></div></div>`).join(''); };
+  $('dmgHead').textContent='이번 전투 딜량'; $('dmgList').innerHTML=sec(0,'아군 (나)')+sec(1,'적 · '+(teamNames[1]||'')); }
+// MVP: 이긴 쪽에서 가장 크게 기여한 볼 (피해 + 회복×0.7 + 처치×30)
+function findMVP(winTeam){ const bs=balls.filter(b=>!b.summon&&!b.neutral&&b.def.grade&&(winTeam===undefined||b.team===winTeam)); if(!bs.length) return null;
+  const sc=b=>b.st.dmg+b.st.heal*0.7+b.st.kills*30; return bs.sort((a,b)=>sc(b)-sc(a))[0]; }
+function mvpHTML(b){ if(!b) return ''; const mine=b.team===0;
+  return `<div class="mvp" style="margin-top:8px"><div class="ball" style="background:${b.def.color};width:44px;height:44px"></div>
+    <div><div class="lbl">🏆 MVP · ${mine?'내 볼':'상대 볼'}</div><div style="font-size:17px;font-weight:900">${b.def.name} <span style="color:var(--gold)">${starTxt(b.lv)}</span></div>
+    <div class="muted" style="font-size:12px">딜량 ${Math.round(b.st.dmg)}${b.st.kills?' · 처치 '+b.st.kills:''}${b.st.heal?' · 회복 '+Math.round(b.st.heal):''}</div></div></div>`; }
+function addLog(s){ G.log.unshift(`R${G.round} ${s}`); G.log=G.log.slice(0,60); }   // 화면 표는 없앰 (작성자 요청), 기록만 보관
+function toast(s){ const el=document.createElement('div'); el.textContent=s; $('toast').appendChild(el); setTimeout(()=>el.remove(),2600); }
+
+// ================= 스탯창 =================
+// 볼 핵심 소개 (스탯창 간소화 테스트, 작성자 피드백 12)
+const ROLE={pumpkin:'호박죽 지대를 6초 동안 깔아 안에 있는 아군을 계속 회복시켜요.',axe:'도끼를 부메랑처럼 던져 갈 때도 올 때도 베는 기사.',golf:'멀리서 골프공을 쳐요. 아이언샷은 벽에 튕기며 맞은 적을 날려 보내요.',bigsword:'튼튼한 앞라인. 큰 검으로 주변을 한 번에 베어요.',spear:'일직선으로 돌격해 길 위의 적을 모두 꿰뚫어요.',archer:'뒤에서 화살을 쏘는 원거리 딜러. 속사로 순간 화력이 올라가요.',
+ lancer:'체력이 가장 낮은 적에게 번개처럼 돌격. 쓸수록 세지는 한 방.',dagger:'빠르게 파고들어 두 번 찌르는 암살자.',reaper:'닿으면 즉사! 대신 체력이 1초마다 2씩 줄어드는 비싼 조커.',
+ sniper:'맵 끝까지 닿는 한 방 저격. 장전 동안은 못 쏴요.',shuriken:'벽에 튕기는 거대 표창으로 경기장을 휩쓸어요.',poison:'독약병을 던져 독 지형을 깔아요. 스킬을 쓸수록 가혹한 대가가 다가와요.',
+ killer:'가장 약한 적에게 빠르게 돌진해 꿰뚫는 암살자.',judge:'은탄·흑탄을 번갈아 쏘는 관통 저격수. 스킬 중에는 멈춰 서서 사방에 총을 난사해요.',turretball:'포탑을 깔아 자리를 지키는 설치형. 강철이라 밀리지 않아요.',mine:'적만 밟는 지뢰를 깔아 길목을 막아요.',
+ cyber:'순간 3배 속도로 달리는 돌격 기계. 쓰러져도 한 번 재부팅해요.',flame:'일직선 불길로 넓게 태워요. 화염·엔지니어와 함께면 폭발적.',apple:'다친 아군에게 사과를 던져 회복시키는 힐러.',
+ mango:'넓은 원 안의 아군을 한꺼번에 회복해요.',watermelon:'튼튼한 근접 탱커. 과즙풍만 동안 받는 회복이 커져요.',durian:'체력을 깎아 공격력으로 바꾸는 가시 돋친 과일의 왕.',
+ scarecrow:'근처 적의 시선을 끄는 허수아비. 아군 전체를 체력 비례로 크게 회복해요.',japanese:'빠르게 회전하며 짧게 돌진하는 칼잡이.',chinese:'점프해 내려찍어 주변 적을 기절시켜요.',
+ korean:'김치 폭탄으로 적 하나를 묶고 스킬을 봉인해요.',laser:'벽까지 닿는 회전 레이저로 넓게 긁어요.',thunder:'레벨이 가장 높은 적에게 번개를 떨어뜨려요. 비싼 볼일수록 더 아파요.',
+ copy:'주변을 한꺼번에 치고, 지금 체력·공격력 그대로 복사본을 만들어 수를 늘려요.',doom:'블랙홀을 난사하는 파멸의 볼. 쿨타임이 줄수록(인내 4) 더 파멸적.',bowling:'굴러가며 적을 튕겨내는 스트라이크! 강철이라 안 밀려요.',
+ baseball:'홈런으로 적을 벽까지 날려 기절시켜요.',basketball:'높이 점프해 가장 튼튼한 적에게 덩크를 꽂아요. 등급이 오를수록 연속 덩크.',
+ violin:'빠른 2연타. 지나가는 음표가 아군을 회복해요.',horn:'큰 부채꼴 연주로 적에게 큰 피해, 아군은 크게 회복.',viola:'살아 있는 아군 뮤지션이 많을수록 강해지는 용기. 가혹한 대가가 따라요.',
+ cello:'벽에 튕기는 음표 여러 갈래로 적과 아군 모두에게 닿아요.',
+ paladin:'신성의 힘으로 5초 동안 적을 꿰뚫는 검기를 날리는 기사.', ice:'무작위 적 하나를 얼려 잠깐 기절시키는 견제 담당.',
+ napalm:'적이 몰린 곳에 포격을 퍼붓고 불바다를 남겨요. 엔지니어와 함께면 여러 번.',fusion:'다른 요리사의 요리를 그대로 따라 만드는 강철 요리사.',
+ time:'멀리서 쏘다가 시간을 멈춰 초능력자만 움직이게 해요. 아군도 멈추니 초능력자와 함께 쓰세요.',soccer:'적을 꿰뚫는 불꽃킥으로 줄줄이 밀어내고 불태워요. 벽꽝과 찰떡.',contrabass:'피날레로 뮤지션들의 스킬을 한꺼번에 발동하는 지휘자. 등급이 오를수록 여러 번.'};
+const TYPE_KO={근접:'근접',회전:'회전 무기',저격:'원거리',방사:'주변 공격'};
+function showTipFor(id,lv,e,owned){ const d=BY[id]; if(!d||!d.grade) return; lv=lv||1; const L=lv-1; const p=scaleP(d.p,lv), S=synState(me().board);
+  const synTag=k=>{ const s=S.find(x=>x.k===k); const n=s?s.n:0; const T=synDef(k).t; return `<span class="tag">${icon(k,14)}${synName(k)} <span class="muted">${n}/${T.find(x=>x>n)||T[T.length-1]}</span></span>`; };
+  const lv3=LV3[id];
+  $('tip').innerHTML=`<div class="hd">${ballDiv(id,28)}<div><div class="nm">${d.name}</div>
+      <div><span style="color:${GHEX[d.grade]};font-weight:900">${RN[d.grade]}레벨</span> · <span style="color:var(--gold)">${starTxt(lv)}</span> ${lv}성급 · <span class="muted">${TYPE_KO[d.type]||d.type}</span></div></div></div>
+    <div class="row">${synTag(d.job)}${d.traits.map(synTag).join('')}</div>
+    <div style="margin:6px 0 4px;font-size:13px;line-height:1.45">${ROLE[id]||''}</div>
+    <div class="sk"><b>${d.skill}</b> <span class="muted">· ${d.cdLv?d.cdLv[L]:d.cd}초</span><br>${d.desc(p)}</div>
+    ${lv3?`<div class="lv3 ${lv===3?'on':''}">★★★ <b>${lv3.name}</b> · ${lv3.d}</div>`:''}
+    <div class="ft"><span>${owned?'우클릭 = 판매':'클릭 = 구매'}</span><span>${owned?`판매 🪙${sellValue({id,lv})}`:`구매 🪙${priceOf(id,me())}`}</span></div>`;
+  $('tip').style.display='block'; moveTip(e); }
+function showSynTip(k,e){ const D=synDef(k), S=synState(me().board).find(x=>x.k===k)||{n:0,tier:-1};
+  const holders=JOBS[k]?jobDefs(k):BALLS.filter(d=>d.traits.includes(k)); const on=new Set(me().board.map(u=>u.id));
+  $('tip').innerHTML=`<div class="hd"><div class="badge">${icon(k,20)}</div><div><div class="nm">${synName(k)}</div><div class="muted">${JOBS[k]?'직업':'속성'} · 지금 ${S.n}개</div></div></div>
+    ${D.t.map((x,i)=>`<div style="${S.tier===i?'color:var(--gold);font-weight:700':S.n>=x?'':'color:var(--muted)'}">(${x}) ${D.d[i]}</div>`).join('')}
+    <div class="row" style="margin-top:8px">${holders.slice().sort((a,b)=>a.grade-b.grade).map(d=>`<span class="tag" style="${on.has(d.id)?'':'opacity:.45'}">${rnBadge(d.grade)} ${ballDiv(d.id,14)}${d.name}</span>`).join('')}</div>
+    <div class="muted" style="font-size:11px;margin-top:4px">Ⅰ~Ⅴ = 볼 레벨 (흐린 볼 = 아직 출전 안 함)</div>`;
+  $('tip').style.display='block'; moveTip(e); }
+function moveTip(e){ const el=$('tip'); const w=el.offsetWidth, h=el.offsetHeight; let x=e.clientX+16, y=e.clientY+12;
+  if(x+w>innerWidth-8) x=e.clientX-w-16; if(y+h>innerHeight-8) y=Math.max(8,innerHeight-h-8); el.style.left=x+'px'; el.style.top=y+'px'; }
+function hideTip(){ $('tip').style.display='none'; }
+
+// ================= 끌어서 배치 =================
+function arenaXY(e){ const r=$('cv').getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}; }
+function boardAt(pt){ const p=me(); let best=null,bd=1e9; p.board.forEach(u=>{ const d=Math.hypot(u.pos.x-pt.x,u.pos.y-pt.y); const R=BY[u.id].r*LV.r[u.lv-1]+6; if(d<R&&d<bd){bd=d;best=u;} }); return best; }
+function startDrag(uid,e){ if(G.phase!=='prep'||G.modal) return; const u=unitsOf(me()).find(x=>x.uid===uid); if(!u) return;
+  G.drag={uid,x0:e.clientX,y0:e.clientY,moved:false}; const g=$('ghost'); g.innerHTML=ballDiv(u.id,u.lv===3?42:u.lv===2?38:34); }
+function onDragMove(e){ const D=G.drag; if(!D) return; if(!D.moved&&Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<5) return;
+  if(!D.moved){ D.moved=true; hideTip(); $('ghost').style.display='block'; $('shopRow').classList.add('sellZone'); }
+  const g=$('ghost'); g.style.left=e.clientX+'px'; g.style.top=e.clientY+'px';
+  const el=document.elementFromPoint(e.clientX,e.clientY); $('cv').classList.toggle('drop',el===$('cv'));
+  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('over',s.contains(el))); }
+function endDrag(cancel,e){ const D=G.drag; G.drag=null; $('ghost').style.display='none'; $('shopRow').classList.remove('sellZone'); $('cv').classList.remove('drop');
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('over'));
+  if(!D||!D.moved||cancel||!e) return;
+  const p=me(), el=document.elementFromPoint(e.clientX,e.clientY), loc=locate(p,D.uid); if(!loc) return;
+  if(el===$('cv')){ const pt=arenaXY(e);
+    if(pt.y<MY_TOP){ toast('내 진영(아래쪽)에만 놓을 수 있어요'); return; }
+    const pos=clampMy(pt);
+    if(loc[0]==='board'){ p.board[loc[1]].pos=pos; }
+    else { const hit=boardAt(pt);
+      const mv=p.bench[loc[1]]; if(mv&&!canField(p,mv,hit&&BY[hit.id].grade===5?hit:null)){ toast('Ⅴ레벨은 1개만 출전할 수 있어요'); return; }
+      if(p.board.length<capOf(p)){ const u=takeOut(p,D.uid); u.pos=pos; p.board.push(u); }
+      else if(hit){ const u=p.bench[loc[1]]; const hi=p.board.indexOf(hit); u.pos=hit.pos; p.board[hi]=u; delete hit.pos; p.bench[loc[1]]=hit; }   // 겹친 볼과 자리 바꿈
+      else { toast(`출전 칸이 가득 찼어요 (${capOf(p)}칸). 플레이어 레벨을 올리거나 다른 볼 위에 놓아 바꾸세요`); return; } }
+  } else if($('shopRow').contains(el)){ sellUnit(p,D.uid); }
+  else { const slot=el&&el.closest('.slot'); if(!slot) return; const i=+slot.dataset.i;
+    const u=takeOut(p,D.uid); const other=p.bench[i]; p.bench[i]=u; delete u.pos;
+    if(other){ if(loc[0]==='bench') p.bench[loc[1]]=other; else if(!canField(p,other)){ p.bench[i]=other; u.pos=autoPos(p,BY[u.id]); p.board.push(u); toast('Ⅴ레벨은 1개만 출전할 수 있어요'); } else { other.pos=autoPos(p,BY[other.id]); p.board.push(other); } } }
+  drawPrep(); renderAll(); }
+document.addEventListener('pointermove',e=>{ if(G) onDragMove(e); });
+document.addEventListener('pointerup',e=>{ if(G&&G.drag) endDrag(false,e); });
+// 경기장 위: 끌기 시작 / 스탯창 / 우클릭 판매
+const cvs=$('cv');
+cvs.addEventListener('pointerdown',e=>{ if(!G||e.button!==0||G.phase!=='prep') return; const u=boardAt(arenaXY(e)); if(u) startDrag(u.uid,e); });
+cvs.addEventListener('pointermove',e=>{ if(!G||(G.drag&&G.drag.moved)) return; const pt=arenaXY(e);
+  if(G.phase==='prep'){ const u=boardAt(pt); if(u){ showTipFor(u.id,u.lv,e,true); cvs.style.cursor='grab'; } else { hideTip(); cvs.style.cursor=''; } }
+  else { const b=balls.find(b=>!b.dead&&!b.summon&&!b.isMaster&&b.def.grade&&Math.hypot(b.x-pt.x,b.y-pt.y)<b.r+4); if(b) showTipFor(b.def.id,b.lv,e,false); else hideTip(); } });
+cvs.addEventListener('pointerleave',hideTip);
+cvs.addEventListener('contextmenu',e=>{ e.preventDefault(); if(!G||G.phase!=='prep') return; const u=boardAt(arenaXY(e)); if(u){ hideTip(); sellUnit(me(),u.uid); drawPrep(); renderAll(); } });
+function bindDom(){
+  const prep=G.phase==='prep';
+  document.querySelectorAll('.unit').forEach(el=>{ const uid=+el.dataset.uid; const u=unitsOf(me()).find(x=>x.uid===uid); if(!u) return;
+    el.onmouseenter=e=>{ if(!G.drag) showTipFor(u.id,u.lv,e,true); }; el.onmousemove=e=>{ if(!G.drag) moveTip(e); }; el.onmouseleave=hideTip;
+    el.onpointerdown=e=>{ if(e.button===0) startDrag(uid,e); };
+    el.oncontextmenu=e=>{ e.preventDefault(); if(!prep) return; hideTip(); sellUnit(me(),uid); drawPrep(); renderAll(); }; });
+  document.querySelectorAll('.card[data-k]').forEach(el=>{ const k=+el.dataset.k, id=me().shop[k];
+    el.onmouseenter=e=>showTipFor(id,1,e,false); el.onmousemove=moveTip; el.onmouseleave=hideTip;
+    el.onclick=()=>{ if(!prep) return; if(!canBuy(me(),id)){ toast(me().gold<priceOf(id,me())?'골드가 부족해요':'자리가 없어요'); return; }
+      const fr=el.getBoundingClientRect(), nu=uidU; buy(me(),k); sfx('buy'); hideTip(); drawPrep(); renderAll();
+      const got=unitsOf(me()).find(u=>u.uid===nu)||unitsOf(me()).filter(u=>u.id===id).sort((a,b)=>b.lv-a.lv)[0]; if(got) FX.fly(fr,got.uid,BY[id].color); }; });
+  document.querySelectorAll('.syn').forEach(el=>{ el.onmouseenter=e=>showSynTip(el.dataset.syn,e); el.onmousemove=moveTip; el.onmouseleave=hideTip; });
+}
+$('rollBtn').onclick=()=>{ if(G.phase!=='prep') return; if(reroll(me())){ sfx('reroll'); renderAll(); FX.flipShop(); } };
+$('lockBtn').onclick=()=>{ if(G.phase!=='prep') return; me().locked=!me().locked; renderAll(); };
+$('xpBtn').onclick=()=>{ if(G.phase!=='prep') return; if(buyXp(me())){ sfx('xp'); drawPrep(); renderAll(); } };
+$('readyBtn').onclick=()=>startBattle();
+$('skipBtn').onclick=()=>skipBattle();
+document.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{ G.speed=+b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x=>x.classList.toggle('on',x===b)); });
+$('setBtn').onclick=()=>openSettings();
+document.addEventListener('pointerdown',()=>SND.ensure()); document.addEventListener('keydown',()=>SND.ensure());   // 첫 입력에 오디오를 깨워 타이틀 음악 시작
+document.addEventListener('keydown',e=>{ if(!G||settingsOpen()||G.phase!=='prep'||G.modal) return; const k=e.key.toLowerCase();
+  if(k==='d') $('rollBtn').click(); if(k==='f') $('xpBtn').click(); if(e.key===' '){ e.preventDefault(); startBattle(); } });
+
+// ================= 루프 =================
+function drawPrepOverlay(){ // 내 진영 표시
+  ctx.save(); ctx.fillStyle='rgba(78,161,255,.05)'; ctx.fillRect(0,MY_TOP,W,H-MY_TOP);
+  ctx.fillStyle='rgba(255,84,112,.04)'; ctx.fillRect(0,0,W,MY_TOP-20);
+  ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(78,161,255,.5)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(0,MY_TOP); ctx.lineTo(W,MY_TOP); ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign='center'; ctx.textBaseline='middle'; const pb=me().board.length, pc=capOf(me());
+  const chip=(txt,y,col)=>{ ctx.font='bold 13px system-ui,sans-serif'; const w=ctx.measureText(txt).width+22; ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(W/2-w/2,y-11,w,22); ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.strokeRect(W/2-w/2,y-11,w,22); ctx.fillStyle=col; ctx.fillText(txt,W/2,y+1); };
+  // 이번 라운드 이벤트를 한 줄씩 요약 (작성자 요청 2026-11-30)
+  const lines=[]; if(G.prepEv) lines.push(['정비 '+PREP_EV[G.prepEv].t+' · '+(EV_SHORT[G.prepEv]||''),'#ffd43b']);
+  if(G.battleEv) lines.push(['전투 '+EV_NAME[G.battleEv]+' · '+(EV_SHORT[G.battleEv]||''),'#ff8787']);
+  if(G.map&&G.map!=='square') lines.push(['맵 '+MAP_NAME[G.map]+' · '+(EV_SHORT['map_'+G.map]||''),'#74c0fc']);
+  const nx=G.next||{}; const nextTxt=[nx.prep==='pick'?'🎴 이벤트 카드':nx.prep?PREP_EV[nx.prep].t:'',nx.battle?EV_NAME[nx.battle]:'',nx.map&&nx.map!=='square'?MAP_NAME[nx.map]:''].filter(Boolean).join(' · ');
+  lines.push(['다음 라운드: '+(nextTxt||'이벤트 없음'),'#adb5bd']);
+  lines.slice(0,4).forEach(([tx,col],i)=>chip(tx,20+i*25,col));
+  ctx.font='bold 15px system-ui,sans-serif'; ctx.fillStyle='rgba(255,255,255,.45)'; ctx.fillText('출전 가능',W/2,MY_TOP/2-34);
+  ctx.font='900 76px system-ui,sans-serif'; ctx.fillStyle=pb<pc?'rgba(255,212,59,.85)':'rgba(116,192,252,.75)'; ctx.fillText(`${pb} / ${pc}`,W/2,MY_TOP/2+20);
+  ctx.font='bold 14px system-ui,sans-serif'; ctx.fillStyle='rgba(255,255,255,.45)'; ctx.fillText(pb<pc?`빈 자리 ${pc-pb}칸`:'꽉 찼어요',W/2,MY_TOP/2+68); ctx.textBaseline='alphabetic';
+  ctx.font='bold 12px system-ui,sans-serif';
+  ctx.fillStyle='rgba(116,192,252,.7)'; ctx.fillText(`내 진영 · 출전 ${me().board.length}/${capOf(me())}`,W/2,MY_TOP+18); ctx.restore(); }
+// 정비 마지막 3초 카운트다운 소리 (초가 바뀔 때 한 번씩)
+function prepCountdown(){ const c=Math.ceil(G.timer); if(c>=1&&c<=3&&G.lastCount!==c){ G.lastCount=c; sfx(c===1?'countLast':'count'); } }
+let last=performance.now();
+function frame(now){
+  if(!G){ last=now; requestAnimationFrame(frame); return; }
+  const real=Math.min(0.05,(now-last)/1000); last=now;
+  if(G.phase==='prep'){ if(!G.modal) G.timer-=real; $('timerFill').style.width=Math.max(0,G.timer/PREP_TIME*100)+'%';
+    $('phaseTxt').textContent=`정비 ${Math.max(0,Math.ceil(G.timer))}초`+(G.modal?' (멈춤)':''); prepCountdown(); if(G.timer<=0) startBattle();
+    render(); drawPrepOverlay(); }
+  else { if(G.phase==='battle'){ $('timerFill').style.width='0%'; $('phaseTxt').textContent=`전투 중 · ${t.toFixed(1)}초`;
+      if(hitstop>0) hitstop-=real;
+      else { let k=G.speed; if(slowT>0){ slowT-=real; k*=slowF; if(slowT<=0) slowF=1; } const dt=real*k, steps=Math.ceil(dt/0.008); for(let i=0;i<steps&&!over;i++) update(dt/steps); }
+      const tz=slowT>0?cam.fz:1, tx=slowT>0?cam.fx:W/2, ty=slowT>0?cam.fy:H/2;
+      cam.z+=(tz-cam.z)*Math.min(1,real*8); cam.x+=(tx-cam.x)*Math.min(1,real*8); cam.y+=(ty-cam.y)*Math.min(1,real*8); shake=Math.max(0,shake-real*40);
+      G.dmgT-=real; if(G.dmgT<=0){ G.dmgT=0.25; renderDmg(); }
+      if((over&&slowT<=0)||t>=75) endLive(); }
+    else if(G.phase==='result'){ $('phaseTxt').textContent='결과'; if(slowT>0) slowT-=real; }
+    render(); }
+  requestAnimationFrame(frame);
+}
+showStart(); requestAnimationFrame(frame);
+window.G_=()=>G;   // 확인용
 </script>
 </body>
 </html>
