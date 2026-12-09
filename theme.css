@@ -1,0 +1,205 @@
+/* ===== 테마 4종: body.theme-a|b|c|d (시안 mockups/ui-styles.html 기준) ===== */
+/* 등급 색 (모든 테마 공통) */
+.g1{--gc:#adb5bd}.g2{--gc:#51cf66}.g3{--gc:#4dabf7}.g4{--gc:#c77dff}.g5{--gc:#ffd23f}
+body{min-height:100vh;background-attachment:fixed}
+
+/* ============ A. 네온 아케이드 ============ */
+.theme-a{--bg:#0a0614;--panel:rgba(20,10,40,.72);--panel2:rgba(34,16,74,.55);--line:rgba(180,120,255,.35);--text:#efe8ff;--muted:#9a86c8;--gold:#ffd23f;--blue:#22e6ff;--red:#ff4d8d;
+  --btn:linear-gradient(180deg,#3a1d6e,#22104a);--btnText:#fff;--primary:linear-gradient(180deg,#ff3df0,#b0179c);--primaryText:#fff;--well:#1d1035;--deep:#22104a;--tipbg:rgba(14,6,30,.96);--line2:rgba(180,120,255,.45);
+  --hover:rgba(60,28,120,.7);--synOn:rgba(124,77,255,.28);--me:rgba(255,61,240,.12);--accent:#ff3df0;--accent2:#22e6ff;
+  --font-body:'IBM Plex Sans KR',system-ui,sans-serif;--font-title:'Black Han Sans','IBM Plex Sans KR',sans-serif;--font-num:'Black Han Sans','IBM Plex Sans KR',sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%,#2a1050 0%,#0a0614 55%,#05030a 100%) fixed}
+.theme-a button{background:var(--btn);border:1px solid #7c4dff;border-radius:12px;box-shadow:0 0 12px rgba(124,77,255,.4)}
+.theme-a button.primary{background:var(--primary);border-color:#ff8af6;box-shadow:0 0 20px #ff3df0}
+.theme-a #readyBtn:not(:disabled){animation:apulse 1.6s ease-in-out infinite}
+@keyframes apulse{50%{box-shadow:0 0 34px #ff3df0,0 0 6px #fff}}
+.theme-a #top{background:rgba(20,10,40,.72);border-bottom:1px solid rgba(180,120,255,.35);box-shadow:0 0 24px rgba(140,60,255,.18)}
+.theme-a .panel,.theme-a .card,.theme-a #modal .box{border:1px solid var(--line);border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 0 24px rgba(140,60,255,.15)}
+.theme-a .panel h3,.theme-a #modal h2,.theme-a .card .nm{font-family:var(--font-title);font-weight:400;letter-spacing:.02em}
+.theme-a .panel h3{color:#c9a7ff;text-shadow:0 0 8px #8b4dff}
+.theme-a #timerFill{background:linear-gradient(90deg,#ff3df0,#7c4dff,#22e6ff);background-size:200% 100%;animation:aflow 2s linear infinite;box-shadow:0 0 12px #ff3df0}
+@keyframes aflow{to{background-position:-200% 0}}
+.theme-a #xpFill{background:#22e6ff;box-shadow:0 0 10px #22e6ff}
+.theme-a .stat{text-shadow:0 0 10px currentColor;font-weight:400}
+.theme-a #lifeTxt{color:#ff4d8d}.theme-a #goldTxt{color:#ffd23f}
+.theme-a .syn.on{background:linear-gradient(90deg,rgba(124,77,255,.35),transparent);box-shadow:inset 3px 0 0 #b78cff}
+.theme-a .badge{background:#22104a;border-color:#7c4dff;box-shadow:0 0 8px rgba(124,77,255,.6)}
+.theme-a .pl .bar div{box-shadow:0 0 6px currentColor}
+.theme-a .slot{border:1px dashed rgba(180,120,255,.35);background:rgba(0,0,0,.25);border-radius:10px}
+.theme-a .card{transition:transform .15s}.theme-a .card:hover{transform:translateY(-4px)}
+.theme-a .card .price{text-shadow:0 0 8px #ffb300}
+.theme-a .card.g5{border-color:#ffd23f;box-shadow:0 0 26px rgba(255,210,63,.55);animation:ag5 2.2s ease-in-out infinite}
+@keyframes ag5{50%{box-shadow:0 0 40px rgba(255,210,63,.9)}}
+.theme-a .card.g4{border-color:#c77dff;box-shadow:0 0 22px rgba(199,125,255,.5)}
+.theme-a #modal .opt{border-color:rgba(180,120,255,.45)}.theme-a #modal .opt:hover{border-color:#ff3df0;box-shadow:0 0 22px rgba(255,61,240,.45)}
+.theme-a #tip,.theme-a #toast div{box-shadow:0 0 22px rgba(140,60,255,.35)}
+.theme-a #banner>div{background:rgba(20,8,44,.85);border:1px solid #7c4dff;box-shadow:0 0 30px rgba(255,61,240,.45);font-family:var(--font-title);font-weight:400}
+
+/* ============ B. 레트로 오락실 (검정 바탕 + 원색, 굵고 각진 테두리) ============ */
+.theme-b{--bg:#000;--panel:#0b0b0b;--panel2:#161616;--line:#ffffff;--text:#ffffff;--muted:#d0d0d0;--gold:#ffe600;--blue:#2ec5ff;--red:#ff4545;
+  --btn:#000;--btnText:#fff;--primary:#ffe600;--primaryText:#000;--well:#000;--deep:#000;--tipbg:#000;--line2:#fff;--hover:#222;--synOn:rgba(255,230,0,.16);--me:rgba(46,197,255,.2);--accent:#ffe600;--accent2:#2ec5ff;
+  --font-body:'IBM Plex Sans KR',system-ui,sans-serif;--font-title:'Do Hyeon','IBM Plex Sans KR',sans-serif;--font-num:'Do Hyeon','IBM Plex Sans KR',sans-serif;
+  background:#000}
+.theme-b button{border:3px solid #fff;border-radius:0;box-shadow:4px 4px 0 #2ec5ff;font-family:var(--font-title);font-weight:400;font-size:14px;transition:transform .06s,box-shadow .06s}
+.theme-b button:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 #2ec5ff}
+.theme-b button.primary{border-color:#ffe600;box-shadow:4px 4px 0 #ff4545}
+.theme-b button.on{outline:3px solid #ffe600;outline-offset:1px}
+.theme-b #top{background:#000;border-bottom:3px solid #ffe600}
+.theme-b .panel,.theme-b #modal .box{background:#0b0b0b;border:3px solid #fff;border-radius:0}
+.theme-b .card{background:#0b0b0b;color:#fff;border:3px solid var(--gc);border-radius:0;transition:transform .1s,box-shadow .1s}
+.theme-b .card:hover{transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--gc)}
+.theme-b .panel h3,.theme-b #modal h2{font-family:var(--font-title);font-weight:400;font-size:16px;color:#ffe600;letter-spacing:.04em}
+.theme-b .card .nm{font-family:var(--font-title);font-weight:400;font-size:15px}
+.theme-b #timerBar,.theme-b #xpBar{border:2px solid #fff;border-radius:0;background:#000}
+.theme-b #timerFill{background:repeating-linear-gradient(90deg,#ffe600 0 10px,#000 10px 12px)}.theme-b #xpFill{background:#2ec5ff}
+.theme-b .stat{font-family:var(--font-num);font-weight:400;font-size:20px}
+.theme-b #lifeTxt{color:#ff4545}.theme-b #goldTxt{color:#ffe600}
+.theme-b .syn{border-left:4px solid transparent;border-radius:0}.theme-b .syn.on{border-left-color:#ffe600;box-shadow:none}
+.theme-b .badge{border:2px solid #fff;border-radius:0;background:#000}
+.theme-b .secHd.job{background:#2ec5ff;color:#000}.theme-b .secHd.tr{background:#ffe600;color:#000}
+.theme-b .pl .bar{border:2px solid #fff;border-radius:0}
+.theme-b .slot{border:3px dashed #666;background:#000;border-radius:0}
+.theme-b .card .price{color:#ffe600;font-family:var(--font-num);font-size:14px}
+.theme-b .card.g5{box-shadow:4px 4px 0 #ffe600}
+.theme-b .evChip{background:#000;border:2px solid #fff;color:#fff}.theme-b .evChip.battle{border-color:#ff4545}
+.theme-b #modal .opt{background:#0b0b0b;border:3px solid #fff;border-radius:0}.theme-b #modal .opt:hover{border-color:#ffe600;box-shadow:4px 4px 0 #ffe600}
+.theme-b #tip,.theme-b #toast div{background:#000;border:3px solid #fff;border-radius:0}
+.theme-b #banner>div{background:#000;color:#fff;border:4px solid #ffe600;border-radius:0;box-shadow:6px 6px 0 #ff4545;font-family:var(--font-title);font-weight:400}
+.theme-b kbd{border:1px solid #fff}
+
+/* ============ C. 우주 탐험 (짙은 우주 + 흐르는 별, 주황·민트 포인트, 둥근 유리 패널) ============ */
+.theme-c{--bg:#070b1f;--panel:rgba(18,26,62,.82);--panel2:rgba(30,42,92,.6);--line:rgba(120,160,255,.35);--text:#eef3ff;--muted:#aebde3;--gold:#ffc94d;--blue:#48dbfb;--red:#ff6b81;
+  --btn:rgba(72,219,251,.12);--btnText:#eef3ff;--primary:linear-gradient(180deg,#ffb066,#ff8a2a);--primaryText:#1a1030;--well:rgba(0,0,0,.3);--deep:rgba(10,16,40,.9);--tipbg:rgba(10,16,40,.96);--line2:rgba(120,160,255,.5);
+  --hover:rgba(40,56,120,.8);--synOn:rgba(72,219,251,.16);--me:rgba(255,159,67,.16);--accent:#ff9f43;--accent2:#48dbfb;
+  --font-body:'IBM Plex Sans KR',system-ui,sans-serif;--font-title:'Do Hyeon','IBM Plex Sans KR',sans-serif;--font-num:'Do Hyeon','IBM Plex Sans KR',sans-serif;
+  background:radial-gradient(1000px 600px at 85% -10%,rgba(255,159,67,.2),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(72,219,251,.14),transparent 60%),#070b1f fixed}
+/* 별: 화면 뒤에서 아주 천천히 흐름 (클릭 막지 않음) */
+.theme-c::before{content:'';position:fixed;left:0;top:-600px;width:100%;height:calc(100% + 600px);z-index:-1;pointer-events:none;
+  background-image:radial-gradient(1.5px 1.5px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 130px 210px,#cfe0ff,transparent),radial-gradient(2px 2px at 260px 120px,#ffe2b8,transparent),
+    radial-gradient(1px 1px at 330px 280px,#fff,transparent),radial-gradient(1.5px 1.5px at 210px 330px,#bff3ff,transparent),radial-gradient(1px 1px at 90px 380px,#fff,transparent);
+  background-size:400px 400px;opacity:.8;animation:cstars 90s linear infinite}
+@keyframes cstars{to{transform:translateY(400px)}}
+.theme-c button{border:1px solid rgba(72,219,251,.5);border-radius:999px;padding-left:14px;padding-right:14px;transition:box-shadow .15s,transform .1s}
+.theme-c button:hover:not(:disabled){box-shadow:0 0 14px rgba(72,219,251,.45)}
+.theme-c button.primary{border-color:#ffb066;box-shadow:0 0 18px rgba(255,159,67,.5)}
+.theme-c button.on{outline:2px solid #48dbfb;outline-offset:2px}
+.theme-c #top{background:rgba(10,16,40,.78);backdrop-filter:blur(8px);border-bottom:1px solid rgba(120,160,255,.35)}
+.theme-c .panel,.theme-c #modal .box{backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.theme-c .panel h3,.theme-c #modal h2{font-family:var(--font-title);font-weight:400;font-size:16px;color:#48dbfb;letter-spacing:.03em}
+.theme-c .card{background:linear-gradient(180deg,rgba(30,42,92,.92),rgba(14,20,50,.92));color:#eef3ff;border:1px solid var(--line);border-top:3px solid var(--gc);border-radius:16px;transition:transform .15s,box-shadow .15s}
+.theme-c .card:hover{transform:translateY(-4px);box-shadow:0 0 18px rgba(72,219,251,.35)}
+.theme-c .card .nm{font-family:var(--font-title);font-weight:400;font-size:15px}
+.theme-c .card .price{color:#ffc94d;font-family:var(--font-num)}
+.theme-c .card.g5{box-shadow:0 0 22px rgba(255,201,77,.45)}.theme-c .card.g4{box-shadow:0 0 18px rgba(199,125,255,.4)}
+.theme-c #timerBar,.theme-c #xpBar{border-radius:999px}
+.theme-c #timerFill{background:linear-gradient(90deg,#ff9f43,#48dbfb);border-radius:999px}.theme-c #xpFill{background:#48dbfb;border-radius:999px}
+.theme-c .stat{font-family:var(--font-num);font-weight:400;font-size:19px}
+.theme-c #lifeTxt{color:#ff6b81}.theme-c #goldTxt{color:#ffc94d}
+.theme-c .syn{border-radius:12px}.theme-c .syn.on{background:linear-gradient(90deg,rgba(72,219,251,.2),transparent);box-shadow:inset 3px 0 0 #48dbfb}
+.theme-c .badge{border-radius:50%;border-color:rgba(72,219,251,.5);background:radial-gradient(circle at 35% 30%,#2a3a80,#10183e)}
+.theme-c .secHd.job{background:rgba(72,219,251,.18);color:#bff3ff}.theme-c .secHd.tr{background:rgba(255,159,67,.18);color:#ffe2c2}
+.theme-c .slot{border:1px dashed rgba(120,160,255,.45);background:rgba(0,0,0,.25);border-radius:50%}
+.theme-c .evChip{background:rgba(10,16,40,.9);border-color:rgba(72,219,251,.5);color:#bff3ff}
+.theme-c #modal .opt{border-radius:16px;border:1px solid rgba(120,160,255,.45)}.theme-c #modal .opt:hover{border-color:#ff9f43;box-shadow:0 0 18px rgba(255,159,67,.4)}
+.theme-c #tip,.theme-c #toast div{border:1px solid rgba(120,160,255,.45);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.theme-c #banner>div{background:rgba(10,16,40,.9);border:1px solid #48dbfb;border-radius:999px;box-shadow:0 0 30px rgba(72,219,251,.35);font-family:var(--font-title);font-weight:400}
+
+/* ============ D. e스포츠 중계 ============ */
+.theme-d{--bg:#0d1b2a;--panel:rgba(18,32,50,.78);--panel2:rgba(28,48,72,.6);--line:rgba(120,200,255,.22);--text:#e6f1ff;--muted:#8aa4c0;--gold:#ffc24b;--blue:#5ad1ff;--red:#ff5c7a;
+  --btn:rgba(90,209,255,.12);--btnText:#e6f1ff;--primary:#ff8a3d;--primaryText:#0a1420;--well:rgba(255,255,255,.08);--deep:rgba(90,209,255,.1);--tipbg:rgba(10,20,32,.95);--line2:rgba(90,209,255,.45);
+  --hover:rgba(40,70,104,.8);--synOn:rgba(90,209,255,.14);--me:rgba(255,138,61,.1);--accent:#ff8a3d;--accent2:#5ad1ff;
+  --font-body:'IBM Plex Sans KR',system-ui,sans-serif;--font-title:'IBM Plex Sans KR',sans-serif;--font-num:'Orbitron','IBM Plex Sans KR',sans-serif;
+  background:linear-gradient(160deg,#0a1420 0%,#0d1b2a 50%,#081018 100%) fixed}
+.theme-d button{border:1px solid rgba(90,209,255,.6);border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-left:14px;padding-right:14px}
+.theme-d button.primary{border-color:#ff8a3d}
+.theme-d #top{background:rgba(18,32,50,.82);backdrop-filter:blur(8px);border-bottom:1px solid #ff8a3d}
+.theme-d .panel,.theme-d .card,.theme-d #modal .box{backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.theme-d .card{border-top:1px solid var(--line)}
+.theme-d .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gc)}
+.theme-d .panel h3{font-family:'Orbitron','IBM Plex Sans KR';font-size:11px;letter-spacing:.18em;color:#5ad1ff}
+.theme-d #timerBar,.theme-d #xpBar{height:4px;border-radius:0}
+.theme-d #timerFill{background:#ff8a3d}.theme-d #xpFill{background:#5ad1ff}
+.theme-d #lifeTxt{color:#ff5c7a}.theme-d #goldTxt{color:#ffc24b}
+.theme-d .syn{border-left:3px solid transparent;border-radius:0}
+.theme-d .syn.on{background:linear-gradient(90deg,rgba(90,209,255,.18),transparent);border-left-color:#5ad1ff;box-shadow:none}
+.theme-d .badge{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-color:rgba(90,209,255,.5)}
+.theme-d .pl{border-left:2px solid transparent;border-radius:0}.theme-d .pl.me{border-left-color:#ff8a3d}
+.theme-d .pl .lf,.theme-d .card .price{font-family:var(--font-num);font-size:11px}
+.theme-d .pl .bar{height:4px;border-radius:0}
+.theme-d .slot{border:1px dashed rgba(90,209,255,.3);background:rgba(0,0,0,.2);border-radius:0}
+.theme-d .card{transition:transform .15s}.theme-d .card:hover{transform:translateY(-3px);border-color:#5ad1ff}
+.theme-d .card.g5{border-color:#ffc24b;box-shadow:inset 0 0 30px rgba(255,194,75,.25)}
+.theme-d #modal .opt{border-radius:0;border:1px solid rgba(90,209,255,.45)}.theme-d #modal .opt:hover{border-color:#ff8a3d}
+.theme-d #tip,.theme-d #toast div{border-radius:0;border:1px solid rgba(90,209,255,.45)}
+.theme-d #banner>div{background:rgba(10,20,32,.9);border-left:4px solid #ff8a3d;border-radius:0;font-family:var(--font-title);letter-spacing:.04em}
+
+/* ===== 경기장 바닥 (캔버스는 투명, 바닥은 CSS) ===== */
+.theme-a #cv{background:radial-gradient(circle at 50% 45%,#160a30 0%,#0b0618 70%);border-radius:18px;box-shadow:0 0 40px rgba(124,77,255,.45),inset 0 0 60px rgba(124,77,255,.25)}
+.theme-b #cv{background:linear-gradient(rgba(46,197,255,.22) 1px,transparent 1px) 0 0/10% 10%,linear-gradient(90deg,rgba(46,197,255,.22) 1px,transparent 1px) 0 0/10% 10%,#000;border-radius:0;border:4px solid #2ec5ff;box-shadow:6px 6px 0 #ff4545}
+.theme-c #cv{background:radial-gradient(circle at 50% 40%,#1b2560 0%,#0c1236 60%,#070b1f 100%);background-color:#0a1030;border-radius:22px;border:2px solid rgba(72,219,251,.45);box-shadow:0 0 40px rgba(72,219,251,.2),inset 0 0 80px rgba(0,0,0,.6)}
+.theme-d #cv{background:radial-gradient(circle at 50% 50%,#12304a,#0a1826);border-radius:0;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px)}
+#arenaWrap{overflow:hidden}
+.theme-d #arenaWrap::after{content:'';position:absolute;left:0;right:0;height:60px;top:0;background:linear-gradient(180deg,transparent,rgba(90,209,255,.12),transparent);animation:dscan 3.2s linear infinite;pointer-events:none}
+@keyframes dscan{from{transform:translateY(-60px)}to{transform:translateY(600px)}}
+
+/* ===== 환경설정 창 ===== */
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:55}
+#settings .box{background:var(--panel);color:var(--text);border-radius:14px;padding:20px 22px;width:min(520px,92%);border:1px solid var(--line)}
+#settings h2{margin:0 0 6px;font-family:var(--font-title);font-size:22px}
+#settings .setSec{margin:14px 0 8px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em}
+#settings .themeChips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#settings .themeChips button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;font-size:12px}
+#settings .themeChips i{display:block;width:100%;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
+#settings .themeChips button.on{outline:3px solid var(--gold);outline-offset:1px}
+#settings .vol{display:grid;grid-template-columns:60px 1fr 34px;align-items:center;gap:10px;margin:6px 0;font-weight:700}
+#settings .vol b{text-align:right;font-family:var(--font-num)}
+#settings input[type=range]{width:100%;accent-color:var(--gold)}
+#settings .mute{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700}
+.theme-b #settings .box{background:#000;border:3px solid #fff;border-radius:0;box-shadow:6px 6px 0 #2ec5ff}
+.theme-b #settings h2{color:#ffe600}
+.theme-c #settings .box{backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.theme-c #settings h2{color:#48dbfb}
+.theme-d #settings .box{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+
+/* ===== 시작 화면 ===== */
+#start{position:fixed;inset:0;z-index:52;display:none;align-items:center;justify-content:center;background:inherit;background-attachment:fixed}
+#startCv{position:absolute;inset:0;width:100%;height:100%;background:transparent;aspect-ratio:auto;border-radius:0}
+#start .startBox{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 46px}
+#start .startTitle{font-family:var(--font-title);font-size:clamp(48px,8vw,96px);line-height:1;letter-spacing:.02em;color:var(--text)}
+#start .startSub{color:var(--muted);font-size:15px;margin-bottom:18px}
+#start button{width:240px;font-size:20px;padding:14px 0;font-family:var(--font-title)}
+.theme-a #start .startTitle{color:#fff;text-shadow:0 0 18px #ff3df0,0 0 42px #7c4dff}
+.theme-b #start .startTitle{color:#ffe600;text-shadow:4px 4px 0 #ff4545,8px 8px 0 #2ec5ff}
+.theme-b #start .startBox{background:rgba(0,0,0,.85);border:3px solid #fff}
+.theme-c #start .startTitle{color:#ffe7c2;text-shadow:0 0 22px #ff9f43,0 0 56px rgba(72,219,251,.55)}
+.theme-d #start .startTitle{font-family:'Orbitron','IBM Plex Sans KR',sans-serif;font-weight:800;letter-spacing:.06em;color:#e6f1ff;border-left:6px solid #ff8a3d;padding-left:18px}
+
+/* ===== 연출 ===== */
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+#fxLayer>div{position:absolute;pointer-events:none}
+.fx-fly{width:28px;height:28px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%)}
+.fx-mball{width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%)}
+.fx-ring{width:22px;height:22px;border-radius:50%;border:3px solid var(--gold);transform:translate(-50%,-50%);opacity:0;box-shadow:0 0 12px var(--gold)}
+.fx-star{color:var(--gold);font-size:16px;line-height:1;transform:translate(-50%,-50%);text-shadow:0 0 8px var(--gold)}
+.fx-flip{animation:fxflip .26s ease-out both}
+@keyframes fxflip{from{transform:perspective(600px) rotateY(90deg);opacity:.3}to{transform:none;opacity:1}}
+#banner .bn{animation:fxbn .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes fxbn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#banner .bn-round,#banner .bn-battle{font-size:32px;letter-spacing:.04em;font-family:var(--font-title)}
+#banner .bn-win{color:var(--gold)}#banner .bn-lose{color:var(--red)}
+#lifeTxt,#goldTxt,#lvTxt{display:inline-block}
+.fx-up{animation:fxup .45s ease-out}
+@keyframes fxup{40%{transform:scale(1.45);color:var(--gold)}}
+.fx-down{animation:fxdown .45s ease-out}
+@keyframes fxdown{20%,60%{transform:translateX(-4px);color:var(--red)}40%,80%{transform:translateX(4px)}}
+
+/* ===== 2성·3성 완성 표시: 테마 꾸밈(카드 그림자·Ⅴ 반짝임)보다 항상 위 ===== */
+/* 2성·3성 완성 표시: 테두리 + 카드 면 전체가 색으로 차오르며 맥박 */
+body .card.card.glow2{box-shadow:0 0 0 2px #ffd43b,0 0 16px rgba(255,212,59,.7),inset 0 0 0 400px rgba(255,212,59,.22);animation:glowFace2 1.2s ease-in-out infinite}
+body .card.card.glow3{box-shadow:0 0 0 2px #ff4d4d,0 0 20px rgba(255,77,77,.8),inset 0 0 0 400px rgba(255,77,77,.26);animation:glowFace3 .9s ease-in-out infinite}
+body .card.card.glow2.fx-flip{animation:fxflip .26s ease-out both,glowFace2 1.2s ease-in-out infinite}
+body .card.card.glow3.fx-flip{animation:fxflip .26s ease-out both,glowFace3 .9s ease-in-out infinite}
+@keyframes glowFace2{0%,100%{box-shadow:0 0 0 2px #ffd43b,0 0 12px rgba(255,212,59,.55),inset 0 0 0 400px rgba(255,212,59,.16)}
+  50%{box-shadow:0 0 0 2px #ffd43b,0 0 28px rgba(255,212,59,.95),inset 0 0 0 400px rgba(255,212,59,.42)}}
+@keyframes glowFace3{0%,100%{box-shadow:0 0 0 2px #ff4d4d,0 0 14px rgba(255,77,77,.6),inset 0 0 0 400px rgba(255,77,77,.2)}
+  50%{box-shadow:0 0 0 2px #ff4d4d,0 0 32px rgba(255,77,77,1),inset 0 0 0 400px rgba(255,77,77,.48)}}
